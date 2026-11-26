@@ -27,9 +27,9 @@ Round::~Round()
 void Round::Cleanup()
 {
 	// Delete and clear the piles of decks
-	cardDeck->Clear();
-	discardPile->Clear();
-	// Don't delete the players as they are also stored and reused in the 'Game' class.
+	delete cardDeck;
+	delete discardPile;
+	// Don't delete the players as they are also stored and reused in the 'Game' class for the next round.
 	for (Player* player : players)
 		player->Cleanup();
 	players.clear();
@@ -70,9 +70,11 @@ void Round::UpdateRoundState(const RoundState newState)
 
 void Round::StartRound()
 {
+	Utils::Console::Clear();
+	Utils::SleepForMs(500);
 	Utils::Console::PrintTitle("STARTING ROUND", '=');
 	UpdateRoundState(RoundState::STARTING);
-	Utils::SleepForMs(750);
+	Utils::SleepForMs(500);
 	// Setup card deck
 	if (!cardDeck->IsEmpty())
 		cardDeck->Clear();
@@ -113,6 +115,8 @@ void Round::StartRound()
 			// Check if the current round is finished before giving turn
 			if (currentRoundState == RoundState::FINISHED)
 				break;
+			// Sort player's hand before giving their turn
+			player->SortHand();
 			// Output name, top card and their hand
 			player->OutputPlayerTurnTitle();
 			Utils::SleepForMs(750);
@@ -124,18 +128,32 @@ void Round::StartRound()
 			Utils::SleepForMs(500);
 			// Handle and perform player's turn. Asks the player what they want to do: place or draw.
 			// If the player is a bot then it will do it's own logic
+#ifdef _DEBUG
+			// DEBUG: Check if player's name == dev, then they will automatically win (for debugging purposes)
+			if (player->GetName() == "dev")
+			{
+				Utils::Console::PrintColoredLine("[DEBUG] 'dev' name detected! Auto winning...", Colors::Red);
+				player->ClearHand();
+				UpdateRoundState(RoundState::FINISHED); // Exit game while loop
+				OnRoundFinished(player);
+				break;
+			}
+#endif
 			PlayerTurnResult turnResult = player->HandlePlayerTurn(this);
 			if (turnResult != PlayerTurnResult::WIN) // If player hasn't won, end their turn
+			{
 				std::cout << "End of " << player->GetName() << "'s turn\n";
-			Utils::SleepForMs(500);
+				Utils::SleepForMs(500);
+			}
 		}
 	}
-	// Round over, delete this round object, which will call "Cleanup()", and go back to Game::StartGame()
+	// Round over, delete this round object, which will call "Cleanup()", and go back to "Game::StartGame()" to check
+	// if the game is over and/or give the option to continue or go back to the menu
 	delete this;
 }
 
 void Round::OnRoundFinished(Player* winningPlayer) const {
-	std::cout << winningPlayer->GetName() << " Wins! ";
+	std::cout << winningPlayer->GetName() << " Wins the round! ";
 	Utils::SleepForMs(500);
 	// Total up the score for the winning player
 	int totalScore = 0;

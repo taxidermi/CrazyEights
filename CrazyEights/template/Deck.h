@@ -13,7 +13,7 @@ class Deck
 	/**
 	 * Vector of Card objects. Private, so must be accessed through indirectly through functions.
 	 */
-	std::vector<Card*> deck_vector;
+	std::vector<Card*> deck_vector = {};
 
 public:
 	/**
@@ -23,6 +23,8 @@ public:
 	 * \param fillDeckTimes How many times will the deck be filled (like a multiple, 52 * fillDeckTimes)
 	 */
 	Deck(bool fillDeck = false, int fillDeckTimes = 1);
+
+	~Deck();
 
 	/**
 	 * Gets the size of the deck.

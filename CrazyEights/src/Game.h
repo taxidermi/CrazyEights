@@ -41,6 +41,9 @@ private:
 	*/
 	void CreateBotPlayers(int numOfBots);
 
+	Player* GetPlayerWithHighestScore() const;
+	bool IsPlayerNameTaken(const std::string& name, bool checkCase = true) const;
+
 public:
 	/**
 	 * Sets up the game, starting the running loop and displaying the main menu. Called from the constructor
@@ -59,5 +62,6 @@ public:
 
 	Round* GetRound() const;
 
-	void PrintWelcomeMessage();
+	static void PrintWelcomeMessage();
+	void PrintScoreboard() const;
 };

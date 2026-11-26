@@ -58,7 +58,7 @@ PlayerTurnResult Bot::HandlePlayerTurn(Round* round)
                 const int cardToPlaceIndex = Utils::Math::RandRange(0, static_cast<int>(matchableCards.size()) - 1);
                 cardToPlace = matchableCards[cardToPlaceIndex];
                 // Output a "fake" ask user input message to the console
-                std::cout << "What card would you like to place?: " << GetCardIndex(cardToPlace + 1) << "\n";
+                std::cout << "What card would you like to place?: " << GetCardIndex(cardToPlace) + 1 << "\n";
             }
             // Take and place card onto discard pile. Will check if player wins and handle the type of card
             HandlePlacingCard(round, cardToPlace);

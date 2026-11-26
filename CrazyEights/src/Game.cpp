@@ -8,6 +8,7 @@
 #include "Utils/Console.h"
 #include "Utils/Input.h"
 #include "Utils/Math.h"
+#include "Utils/String.h"
 
 Game::Game()
 {
@@ -17,8 +18,7 @@ Game::Game()
 Game::~Game()
 {
 	ClearPlayers();
-	if (round != nullptr)
-		delete round;
+	delete round;
 }
 
 std::vector<Player*> Game::GetPlayers()
@@ -50,8 +50,8 @@ Color Game::GetRandomPlayerColor()
 
 void Game::CreateNewRound()
 {
-	if (round != nullptr)
-		delete round;
+	/*if (round != nullptr)
+		delete round;*/
 	round = new Round(players);
 }
 
@@ -59,8 +59,17 @@ void Game::CreatePlayers(const int numOfPlayers)
 {
 	for (int i = 0; i < numOfPlayers; i++)
 	{
-		const std::string playerName = Utils::Input::AskUserForInput<std::string>("Enter Player " +
-			std::to_string(i + 1) + "'s name: "); // i + 1 because i starts at 0
+		std::string playerName = "Player " + std::to_string(i + 1);
+		// Loop until the player enters a valid name
+		while (true)
+		{
+			playerName = Utils::Input::AskUserForInput<std::string>("Enter Player " +
+				std::to_string(i + 1) + "'s name: "); // i + 1 because i starts at 0
+			if (IsPlayerNameTaken(playerName)) // Name is already taken
+				Utils::Console::PrintColoredText("'" + playerName + "' already taken!", Colors::Red);
+			else // Name is valid, create player
+				break;
+		}
 		players.push_back(new Player(playerName, GetRandomPlayerColor()));
 	}
 	std::string output = "Created " + std::to_string(numOfPlayers) + " player";
@@ -79,6 +88,35 @@ void Game::CreateBotPlayers(const int numOfBots)
 	std::cout << output << "!\n";
 }
 
+Player* Game::GetPlayerWithHighestScore() const
+{
+	int highestScore = 0;
+	Player* highestScoringPlayer = nullptr;
+	for (Player* player : players)
+	{
+		if (player->GetScore() > highestScore)
+		{
+			highestScore = player->GetScore();
+			highestScoringPlayer = player;
+		}
+	}
+	return highestScoringPlayer;
+}
+
+bool Game::IsPlayerNameTaken(const std::string& name, const bool checkCase) const
+{
+	for (Player* player : players)
+	{
+		// Case check
+		if (checkCase && Utils::String::ToLower(player->GetName()) == Utils::String::ToLower(name))
+			return true;
+		// No case check
+		if (player->GetName() == name)
+			return true;
+	}
+	return false;
+}
+
 void Game::PrintWelcomeMessage()
 {
 	Utils::Console::PrintSplitter('=', 80);
@@ -88,6 +126,20 @@ void Game::PrintWelcomeMessage()
 	Utils::Console::PrintColoredText("Welcome to", Colors::White);
 	Utils::Console::PrintColorfulLine("Crazy Eights!");
 	Utils::Console::PrintSplitter('=', 80);
+}
+
+void Game::PrintScoreboard() const
+{
+	Utils::Console::PrintTitle("Scoreboard", '-');
+	// Sort players by highest score
+	const std::vector<Player*> sortedPlayers = Player::SortPlayersByScore(players);
+	for (int i = 0; i < sortedPlayers.size(); i++)
+	{
+		Player* player = sortedPlayers[i];
+		std::cout << "[" << std::to_string(i + 1) << "] ";
+		Utils::Console::PrintColoredText(player->GetName(), player->GetPlayerColor(), false);
+		std::cout << ", score: " << player->GetScore() << "\n";
+	}
 }
 
 void Game::Setup()
@@ -155,20 +207,30 @@ void Game::StartGame()
 		// Once round is finished, it gets deleted and this will continue
 		// Print a round over title
 		Utils::Console::PrintTitle("ROUND OVER", '=');
-		// Ask user if they want to restart or exit
-		const int userGameOption = Utils::Input::AskUserForInput("Please enter what you would like to do "
-														   "next ([1]: Restart, [2]: Menu): ", 1, 2);
-		if (userGameOption == 1) // Restart
+		// Print out the scoreboard
+		PrintScoreboard();
+		// Check if there is a winning player
+		Player* highestScoringPlayer = GetPlayerWithHighestScore();
+		if (highestScoringPlayer->GetScore() >= 50 * players.size())
 		{
-			std::cout << "Restarting game...\n";
-			// Since we are in the while loop, it will go back to the top and restart the game, no further action needed
+			Utils::Console::PrintColoredText(highestScoringPlayer->GetName(), highestScoringPlayer->GetPlayerColor());
+			Utils::Console::PrintColorfulAnimated("Wins! Score: " + std::to_string(highestScoringPlayer->GetScore()));
+			Utils::SleepForS(3);
+			std::cout << "Press any key to go back to the menu...";
+			Utils::Input::WaitForUserInput();
+			break; // Break out of this while loop, back to the menu
 		}
-		else if (userGameOption == 2) // Exit
+		// There is no winning play, the game must continue
+		// Ask user if they want to continue or exit
+		std::cout << "The game is not over! No one has reached the winning score of ";
+		Utils::Console::PrintColoredText(std::to_string(50 * players.size()), Colors::Green);
+		std::cout << "yet!\n";
+		const int userGameOption = Utils::Input::AskUserForInput("Would you like to continue? ([1]: Continue, [2]: Exit): ",
+			1, 2);
+		if (userGameOption == 2) // Exit back to the menu
 			break; // Break out of this while loop
+		// else if (userGameOption == 1) Continue - since we are in the while loop, it will go back to the top and restart the game, no further action needed
 	}
-
-	std::cout << "Thank you for playing!\n... Going back to the menu\n";
-	Utils::SleepForMs(750);
 	// Clean up the game. Will loop back to the while runningLoop in Game::Setup()
 	ClearPlayers();
 }

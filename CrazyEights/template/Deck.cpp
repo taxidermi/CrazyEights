@@ -12,6 +12,11 @@ Deck::Deck(const bool fillDeck, const int fillDeckTimes)
 		this->FillDeck(fillDeckTimes);
 }
 
+Deck::~Deck()
+{
+	Clear();
+}
+
 int Deck::GetSize() const
 {
 	return static_cast<int>(this->deck_vector.size());
@@ -32,7 +37,7 @@ void Deck::Shuffle()
 void Deck::Clear()
 {
 	// Delete every pointer first (no dangling pointers or memory leaks), then clear the deck
-	// Reverse for loop because... todo: explain this
+	// Reverse for loop because... TODO: explain this, i know it's better but i've forgotten the words for it
 	for (int i = static_cast<int>(this->deck_vector.size()) - 1; i > 0; i--)
 		delete this->deck_vector[i];
 	this->deck_vector.clear();
@@ -81,8 +86,13 @@ void Deck::AddCard(Card* new_card)
 	if (new_card == nullptr)
 		return;
 	this->deck_vector.push_back(new_card);
+	if (OnCardAddedSignals.empty())
+		return;
 	for (const std::function<void(Card*)>& onCardAddedFunc : OnCardAddedSignals)
-		onCardAddedFunc(new_card);
+	{
+		if (onCardAddedFunc != nullptr)
+			onCardAddedFunc(new_card);
+	}
 }
 
 Card* Deck::PeekCard(const int index) const
@@ -114,8 +124,13 @@ void Deck::RemoveCard(const int index)
 		return;
 	Card* card = this->deck_vector[index];
 	this->deck_vector.erase(this->deck_vector.begin() + index);
+	if (OnCardRemovedSignals.empty())
+		return;
 	for (const std::function<void(Card*)>& onCardRemovedFunc : OnCardRemovedSignals)
-		onCardRemovedFunc(card);
+	{
+		if (onCardRemovedFunc != nullptr)
+			onCardRemovedFunc(card);
+	}
 }
 
 Card* Deck::GetTopCard()

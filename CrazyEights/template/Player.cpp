@@ -23,6 +23,11 @@ Player::Player(const std::string& playerName, const Color color)
 	this->playerColor = color;
 }
 
+Player::~Player()
+{
+	Cleanup();
+}
+
 void Player::Cleanup()
 {
 	ClearHand();
@@ -63,6 +68,11 @@ void Player::ClearHand()
 bool Player::IsEmpty() const
 {
 	return this->hand.empty();
+}
+
+void Player::SortHand()
+{
+	hand = Card::SortCards(hand);
 }
 
 Color Player::GetPlayerColor() const
@@ -242,6 +252,7 @@ PlayerTurnResult Player::HandlePlayerTurn(Round* round)
 				std::cout << "Drew card: ";
 				Utils::Console::PrintColoredText(drawnCard->ToString(), drawnCard->DoesCardMatch(topCard) ?
 					Colors::Green : Colors::Red);
+				std::cout << "\n";
 				Utils::SleepForMs(300);
 			}
 			// Give player option to place or keep(?) card
@@ -337,8 +348,30 @@ void Player::OutputPlayerTurnTitle()
 
 void Player::OnCardAdded(Card* card)
 {
+
 }
 
 void Player::OnCardRemoved(Card* card)
 {
+
+}
+
+std::vector<Player*> Player::SortPlayersByScore(std::vector<Player*> players)
+{
+	// Sort players from lowest to highest (bubble sort)
+	for (int i = 0; i < players.size(); i++)
+	{
+		for (int j = i + 1; j < players.size(); j++)
+		{
+			if (players[i]->GetScore() > players[j]->GetScore())
+			{
+				Player* player = players[i];
+				players[i] = players[j];
+				players[j] = player;
+			}
+		}
+	}
+	// Flip sorted list of players to sort them from first to last place
+	std::reverse(players.begin(), players.end());
+	return players;
 }

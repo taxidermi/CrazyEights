@@ -62,7 +62,7 @@ public:
 	 */
 	Player(const std::string& playerName, Color color = Colors::White);
 
-	virtual ~Player() = default;
+	~Player();
 
 	/**
 	 * Clean up this player. Clears their hand.
@@ -99,6 +99,10 @@ public:
 	 * \return boolean flag of if the player's hand is empty.
 	 */
 	bool IsEmpty() const;
+	/**
+	 * Sorts this player's hand, sorting the cards by suit then rank.
+	 */
+	void SortHand();
 
 	Color GetPlayerColor() const;
 	void SetPlayerColor(Color newColor);
@@ -235,5 +239,8 @@ public:
 private:
 	virtual void OnCardAdded(Card* card);
 	virtual void OnCardRemoved(Card* card);
+
+public:
+	static std::vector<Player*> SortPlayersByScore(std::vector<Player*> unsortedPlayers);
 };
 

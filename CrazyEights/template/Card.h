@@ -85,6 +85,23 @@ public:
 	static std::string GetCardSuitFromOption(int option);
 
 	/**
+	 * Sort the passed cards by suit.
+	 */
+	static std::vector<Card*> SortCardsBySuit(const std::vector<Card*>& cards);
+
+	/**
+	 * Sort the passed cards by rank.
+	 */
+	static std::vector<Card*> SortCardsByRank(std::vector<Card*> cards);
+
+	/**
+	 * Sorts the passed cards by suit and rank.
+	 * @param cards Unsorted cards.
+	 * @return Sorted vector of cards, by suit then rank.
+	 */
+	static std::vector<Card*> SortCards(std::vector<Card*> cards);
+
+	/**
 	 * Print the given vector of cards in one line and in a clean format.
 	 * @param cards The cards to output
 	 * @param includeCardIndex Should the index of the card be printed (in [] brackets)

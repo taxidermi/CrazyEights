@@ -1,5 +1,7 @@
 #include "Card.h"
 
+#include <map>
+
 #include "../src/Utils/Console.h"
 #include "../src/Utils/Math.h"
 #include "../src/Utils/Utils.h"
@@ -91,6 +93,47 @@ std::string Card::GetCardSuitFromOption(const int option)
 			break;
 	}
 	return "";
+}
+
+std::vector<Card*> Card::SortCardsBySuit(const std::vector<Card*>& cards)
+{
+	// Create a map of <suit-vector of cards> instead of 4 different vectors
+	std::map<std::string, std::vector<Card*>> sortedCardsMap = {
+		{"Clubs", {}}, {"Diamonds", {}}, {"Hearts", {}}, {"Spades", {}}
+	};
+	// Loop through all cards, adding them to the correctly mapped vector
+	for (Card* card : cards)
+		sortedCardsMap[card->GetSuit()].push_back(card);
+	// Add all the vectors together, looping through each map and inserting them
+	std::vector<Card*> sortedCards = {};
+	for (const std::string& cardSuit : CardSuits)
+		sortedCards.insert(sortedCards.end(), sortedCardsMap[cardSuit].begin(), sortedCardsMap[cardSuit].end());
+	return sortedCards;
+}
+
+std::vector<Card*> Card::SortCardsByRank(std::vector<Card*> cards)
+{
+	// Sort suit from lowest to highest (bubble sort)
+	for (int i = 0; i < cards.size(); i++)
+	{
+		for (int j = i + 1; j < cards.size(); j++)
+		{
+			if (cards[i]->GetSuit() > cards[j]->GetSuit())
+			{
+				Card* card = cards[i];
+				cards[i] = cards[j];
+				cards[j] = card;
+			}
+		}
+	}
+	return cards;
+}
+
+std::vector<Card*> Card::SortCards(std::vector<Card*> cards)
+{
+	cards = SortCardsBySuit(cards);
+	cards = SortCardsByRank(cards);
+	return cards;
 }
 
 void Card::PrintCards(const std::vector<Card*>& cards, const bool includeCardIndex, const int cardIndexOffset, Card* cardToMatch)
