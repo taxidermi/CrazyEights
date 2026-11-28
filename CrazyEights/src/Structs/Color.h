@@ -1,6 +1,9 @@
 ﻿#pragma once
 #include <string>
 
+/**
+ * Color structure, in a 0-1 format. Can be converted to and from 255 byte format.
+ */
 struct Color
 {
 private:
@@ -54,6 +57,7 @@ public:
         A = a;
     }
 
+    /** Convert a 255 byte color to a 16 bit (float, 0-1) color. */
     static Color From255Byte(const int r, const int g, const int b, const int a)
     {
         return {static_cast<float>(r) / 255, static_cast<float>(g) / 255, static_cast<float>(b) / 255, static_cast<float>(a) / 255};
@@ -72,6 +76,9 @@ public:
     }
 };
 
+/**
+ * Namespace of pre-defined, constant colors.
+ */
 namespace Colors
 {
     static const Color White = Color(1.0f, 1.0f, 1.0f);
@@ -88,9 +95,9 @@ namespace Colors
     static const Color DeepBlue = Color(0.0f, 0.0f, 1.0f);
     static const Color Purple = Color(0.67f, 0.0f, 1.0f);
     static const Color HotPink = Color(1.0f, 0.0f, 1.0f);
-
     static const Color Pink = Color(1.0f, 0.6f, 0.95f);
 
+    /** Vector of player colors */
     static const std::vector<Color> PlayerColors =
     {
         LightRed, Orange, Yellow, Lime, Green, Aqua, LightBlue, DeepBlue, Purple, HotPink, Pink

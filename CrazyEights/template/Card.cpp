@@ -8,56 +8,56 @@
 
 const std::string Card::CardSuits[4] = { "Clubs", "Diamonds", "Hearts", "Spades" };
 
-Card::Card(const int init_rank, const std::string& init_suit)
+Card::Card(const int initRank, const std::string& initSuit)
 {
-	this->rank = init_rank;
-	this->suit = init_suit;
+	rank = initRank;
+	suit = initSuit;
 }
 
 int Card::GetRank() const
 {
-	return this->rank;
+	return rank;
 }
 
 std::string Card::GetSuit()
 {
-	return this->suit;
+	return suit;
 }
 
-void Card::SetRank(const int new_rank)
+void Card::SetRank(const int newRank)
 {
-	this->rank = new_rank;
+	rank = newRank;
 }
 
-void Card::SetSuit(const std::string& new_suit)
+void Card::SetSuit(const std::string& newSuit)
 {
-	this->suit = new_suit;
+	suit = newSuit;
 }
 
 std::string Card::ToString()
 {
-	switch (this->GetRank())
+	switch (GetRank())
 	{
 		case 11:
-			return "Jack of " + this->GetSuit();
+			return "Jack of " + GetSuit();
 		case 12:
-			return "Queen of " + this->GetSuit();
+			return "Queen of " + GetSuit();
 		case 13:
-			return "King of " + this->GetSuit();
+			return "King of " + GetSuit();
 		default:
-			return std::to_string(this->rank) + " of " + this->GetSuit();
+			return std::to_string(rank) + " of " + GetSuit();
 	}
 }
 
 bool Card::DoesCardMatch(Card* otherCard) const
 {
-	return otherCard->GetRank() == this->rank || otherCard->GetSuit() == this->suit ||
-		this->GetRank() == 8; // The eights are crazy!!! (like a wildcard)
+	return otherCard->GetRank() == rank || otherCard->GetSuit() == suit ||
+		GetRank() == 8; // The eights are crazy!!! (like a wildcard)
 }
 
 int Card::GetCardScore() const
 {
-	switch (this->rank)
+	switch (rank)
 	{
 		case 8: // Eights are crazy!!!
 			return 50;
@@ -65,8 +65,8 @@ int Card::GetCardScore() const
 		case 12:
 		case 13: // Face cards return 10
 			return 10;
-		default: // Rest of the cards return the face value
-			return this->rank;
+		default: // Rest of the cards return their face value
+			return rank;
 	}
 }
 
@@ -90,21 +90,20 @@ std::string Card::GetCardSuitFromOption(const int option)
 		case 3:
 			return "Spades";
 		default:
-			break;
+			return "";
 	}
-	return "";
 }
 
 std::vector<Card*> Card::SortCardsBySuit(const std::vector<Card*>& cards)
 {
-	// Create a map of <suit-vector of cards> instead of 4 different vectors
+	// Create a map of <[suit], [vector of cards]> instead of 4 different vectors for each suit
 	std::map<std::string, std::vector<Card*>> sortedCardsMap = {
 		{"Clubs", {}}, {"Diamonds", {}}, {"Hearts", {}}, {"Spades", {}}
 	};
-	// Loop through all cards, adding them to the correctly mapped vector
+	// Loop through all cards, adding them to the assigned mapped vector
 	for (Card* card : cards)
 		sortedCardsMap[card->GetSuit()].push_back(card);
-	// Add all the vectors together, looping through each map and inserting them
+	// Add all the vectors together, looping through each map and inserting them into one
 	std::vector<Card*> sortedCards = {};
 	for (const std::string& cardSuit : CardSuits)
 		sortedCards.insert(sortedCards.end(), sortedCardsMap[cardSuit].begin(), sortedCardsMap[cardSuit].end());
@@ -131,6 +130,7 @@ std::vector<Card*> Card::SortCardsByRank(std::vector<Card*> cards)
 
 std::vector<Card*> Card::SortCards(std::vector<Card*> cards)
 {
+	// Sort by suit then rank
 	cards = SortCardsBySuit(cards);
 	cards = SortCardsByRank(cards);
 	return cards;
@@ -153,11 +153,9 @@ void Card::PrintCards(const std::vector<Card*>& cards, const bool includeCardInd
 			else // Card to match, only add a comma as "PrintColoredText()" adds a space to the end
 				cardOutput += ',';
 		}
-		// If there is no card to match, output the card as normal
-		if (cardToMatch == nullptr)
+		if (cardToMatch == nullptr) // If there is no card to match, output the card as normal
 			std::cout << cardOutput;
-		// If there is a card to match, output the card text red or green, depending on if they match or not
-		else
+		else // If there is a card to match, output the card text red or green, depending on if they match or not
 			Utils::Console::PrintColoredText(cardOutput, card->DoesCardMatch(cardToMatch) ?
 				Colors::Green : Colors::Red);
 	}

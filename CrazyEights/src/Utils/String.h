@@ -3,6 +3,9 @@
 #include <cctype>
 #include <string>
 
+/**
+ * Utility functions for string types.
+ */
 namespace Utils::String
 {
     static std::string ToLower(std::string string)

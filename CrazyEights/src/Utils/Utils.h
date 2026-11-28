@@ -2,6 +2,9 @@
 #include <thread>
 #include <chrono>
 
+/**
+ * Utility functions for general use.
+ */
 namespace Utils
 {
 	/**

@@ -4,36 +4,36 @@
 #include <algorithm>
 #include <random>
 
-#include "Utils/Utils.h"
-#include "../template/Deck.h"
 #include "../template/Player.h"
+#include "../template/Deck.h"
+#include "../template/Card.h"
+#include "Utils/Utils.h"
 #include "Utils/Console.h"
 #include "Utils/Input.h"
 
 Round::Round(std::vector<Player*> plrs)
 {
 	players = std::move(plrs);
-	cardDeck = new Deck(); // Don't fill deck with cards. It gets filled in StartRound()
+	cardDeck = new Deck(); // Don't fill deck with cards. It gets filled in Round::Run()
 	discardPile = new Deck(); // Leave discard deck empty
 	UpdateRoundState(RoundState::WAITING);
 }
 
-Round::~Round()
-{
-	if (GetCurrentRoundState() != RoundState::WAITING)
-		Cleanup();
-}
-
 void Round::Cleanup()
 {
-	// Delete and clear the piles of decks
-	delete cardDeck;
-	delete discardPile;
-	// Don't delete the players as they are also stored and reused in the 'Game' class for the next round.
+	// Delete and clear the deck piles
+	if (cardDeck != nullptr)
+		delete cardDeck;
+	if (discardPile != nullptr)
+		delete discardPile;
+	// Don't delete the players as they are also stored and reused in the 'Game' class for the next round, just
+	// cleanup their hands and clear this player's vector
 	for (Player* player : players)
-		player->Cleanup();
+	{
+		if (player != nullptr)
+			player->Cleanup();
+	}
 	players.clear();
-	UpdateRoundState(RoundState::WAITING);
 }
 
 Deck* Round::GetCardDeck() const {
@@ -68,32 +68,33 @@ void Round::UpdateRoundState(const RoundState newState)
 	SetCurrentRoundState(newState);
 }
 
-void Round::StartRound()
+void Round::Run()
 {
 	Utils::Console::Clear();
 	Utils::SleepForMs(500);
 	Utils::Console::PrintTitle("STARTING ROUND", '=');
 	UpdateRoundState(RoundState::STARTING);
 	Utils::SleepForMs(500);
-	// Setup card deck
+	// Set up the card decks
 	if (!cardDeck->IsEmpty())
 		cardDeck->Clear();
+	if (!discardPile->IsEmpty())
+		discardPile->Clear();
 	// Ask how many decks to use. minCardDeckSize is set to 2 if there are 8 or more players so the deck doesn't become
-	// empty because the players took them all.
+	// empty because the players took have all of them.
 	const int minCardDeckSize = players.size() >= 8 ? 2 : 1;
 	const int cardDeckSize = Utils::Input::AskUserForInput("Please enter the number of card decks you want "
 														"to play with (1-10): ", minCardDeckSize, 10, true);
 	cardDeck->FillDeck(cardDeckSize);
-	//std::cout << "Created card deck with " << cardDeck->GetSize() << " cards!\n";
+	cardDeck->Shuffle();
 	Utils::Console::PrintAnimated("Created card deck with ", 20, false);
 	Utils::Console::PrintAnimated(std::to_string(cardDeck->GetSize()), Colors::Green, 20, false);
 	Utils::Console::PrintAnimated(" cards!");
-	cardDeck->Shuffle();
 	// Setup players
-	// Shuffle players array to randomise the order
+	// Shuffle players array to randomize the order
 	std::random_device rd;
 	std::mt19937 g(rd());
-	std::shuffle(this->players.begin(), this->players.end(), g);
+	std::ranges::shuffle(players, g);
 	// Add 5 cards to each player's hand
 	for (Player* player : players)
 	{
@@ -102,11 +103,12 @@ void Round::StartRound()
 	}
 	// Take the top card from the deck and place it in the discard pile
 	discardPile->AddCard(cardDeck->GetTopCard());
-	// Start game
+	// Start playing the round
 	Utils::SleepForMs(500);
 	UpdateRoundState(RoundState::PLAYING);
 	Utils::Console::PrintTitle("ROUND START", '=');
 	Utils::SleepForMs(500);
+	// Loop forever until the round state changes from PLAYING
 	while (currentRoundState == RoundState::PLAYING)
 	{
 		// Loop through all players to let them perform their turn
@@ -115,9 +117,9 @@ void Round::StartRound()
 			// Check if the current round is finished before giving turn
 			if (currentRoundState == RoundState::FINISHED)
 				break;
-			// Sort player's hand before giving their turn
+			// Sort player's hand before giving them their turn
 			player->SortHand();
-			// Output name, top card and their hand
+			// Output name, top card and the player's hand
 			player->OutputPlayerTurnTitle();
 			Utils::SleepForMs(750);
 			Card* topCard = GetDiscardPile()->PeekTopCard(); // Print the top card so the player knows what card they need to match
@@ -127,9 +129,9 @@ void Round::StartRound()
 			player->OutputHand(true, 1, topCard);
 			Utils::SleepForMs(500);
 			// Handle and perform player's turn. Asks the player what they want to do: place or draw.
-			// If the player is a bot then it will do it's own logic
-#ifdef _DEBUG
+			// If the player is a bot then it will do its own logic
 			// DEBUG: Check if player's name == dev, then they will automatically win (for debugging purposes)
+#ifdef _DEBUG
 			if (player->GetName() == "dev")
 			{
 				Utils::Console::PrintColoredLine("[DEBUG] 'dev' name detected! Auto winning...", Colors::Red);
@@ -139,17 +141,20 @@ void Round::StartRound()
 				break;
 			}
 #endif
-			PlayerTurnResult turnResult = player->HandlePlayerTurn(this);
-			if (turnResult != PlayerTurnResult::WIN) // If player hasn't won, end their turn
+			if (player->HandlePlayerTurn(this) == PlayerTurnResult::WIN) // This current player won!
 			{
-				std::cout << "End of " << player->GetName() << "'s turn\n";
-				Utils::SleepForMs(500);
+				UpdateRoundState(RoundState::FINISHED);
+				OnRoundFinished(player); // Handle calculating up the score for the winning player
+				break; // Break out of the player loop. RoundState will break out of the while loop.
 			}
+			// End of the player's turn
+			std::cout << "End of " << player->GetName() << "'s turn\n";
+			Utils::SleepForMs(500);
 		}
 	}
-	// Round over, delete this round object, which will call "Cleanup()", and go back to "Game::StartGame()" to check
-	// if the game is over and/or give the option to continue or go back to the menu
-	delete this;
+	// Round over, call Cleanup() and go back to Game::StartGame() to check if the game is over and/or give the
+	// option to continue or go back to the menu
+	Cleanup();
 }
 
 void Round::OnRoundFinished(Player* winningPlayer) const {
@@ -167,6 +172,7 @@ void Round::OnRoundFinished(Player* winningPlayer) const {
 	winningPlayer->SetScore(totalScore);
 	std::cout << "Winning score: " << std::to_string(totalScore) << "\n";
 	Utils::SleepForMs(250);
+	// Round (should) end, exiting out of the player and round loop, and then deleting this round object.
 	std::cout << "Ending round...\n";
 	Utils::SleepForMs(1000);
 }
@@ -187,15 +193,18 @@ bool Round::DiscardCard(Player* player, Card* card) const {
 void Round::RefillDeck() const {
 	// Store the current top card from the discard pile
 	Card* currentTopCard = discardPile->GetTopCard();
-	// Get the top card each time and add it to the card deck
+	// Loop through the rest of the discard pile
 	for (int i = 0; i < discardPile->GetSize(); i++)
 	{
+		// Get the top card each time and add it to the card deck
 		Card* card = discardPile->GetTopCard();
 		if (card == nullptr)
 			continue;
 		cardDeck->AddCard(card);
 	}
-	discardPile->Clear();
+	discardPile->Clear(); // Should be clear anyway, but just in case
+	cardDeck->Shuffle(); // Reshuffle the deck
+	std::cout << "Card deck ran out of cards! Reshuffled the card deck using the discard pile!\n";
 	// Now that the discard pile is empty, add the current top card back
 	discardPile->AddCard(currentTopCard);
 }

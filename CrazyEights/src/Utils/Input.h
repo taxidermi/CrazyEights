@@ -4,11 +4,12 @@
 
 #include "Console.h"
 
+/**
+ * Utility functions for handling user input through the terminal.
+ */
 namespace Utils::Input
 {
-    /**
-     * Wait for the user to enter any input.
-     */
+    /** Wait for the user to enter any kind of input. */
     static void WaitForUserInput()
     {
         std::cin.ignore();
@@ -17,10 +18,12 @@ namespace Utils::Input
     }
 
     /**
-     * Ask the user for input. Outputs a message before allowing input.
+     * Ask the user for input. Outputs a message before receiving input.
      * @tparam T The type of value to return.
-     * @param askMessage What message to output before allowing input.
-     * @return The value that the user inputted, of type T
+     * @param askMessage What message to output before receiving input.
+     * @return The value that the user inputted, of type "T".
+     * @see AskUserForInput(const std::string &askMessage, const int min, const int max, const bool animated,
+        const int animatedDelayBetweenCharacters)
      */
     template <typename T>
     static T AskUserForInput(const std::string& askMessage)
@@ -36,14 +39,14 @@ namespace Utils::Input
     }
 
     /**
-     * Ask the user to input a number. Outputs a message before allowing input. Only allows numbers between the
+     * Ask the user to input a number. Outputs a message before receiving input. Only allows numbers between the
      * min and max parameter.
-     * @param askMessage What message to output before allowing input.
+     * @param askMessage What message to output before receiving input.
      * @param min The minimum number allowed to enter.
      * @param max The maximum number allowed to enter.
      * @param animated Should the outputted message be animated.
      * @param animatedDelayBetweenCharacters The animated delay between each outputted character.
-     * @return The number that the user inputted
+     * @return The number that the user inputted.
      */
     static int AskUserForInput(const std::string &askMessage, const int min, const int max, const bool animated = false,
         const int animatedDelayBetweenCharacters = 20)

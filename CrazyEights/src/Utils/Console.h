@@ -6,12 +6,13 @@
 #include "Utils.h"
 #include "../Structs/Color.h"
 
+/**
+ * Utility functions for the console. Includes clearing the terminal output, outputting cool titles/headers and
+ * printing colored and/or animated text/lines.
+ */
 namespace Utils::Console
 {
-	/**
-	* Clear the console/terminal/screen.
-	* ToDo: Test multi-platform (windows + linux) support
-	*/
+	/** Clear the console/terminal/screen. Supports multiple platforms (Windows and Linux/Unix terminals)*/
 	static void Clear()
 	{
 #ifdef _WIN32
@@ -23,9 +24,10 @@ namespace Utils::Console
 	}
 
 	/**
-	 * Print out a coloured line to the console.
+	 * Print out a colored line to the console.
 	 * @param output What to output to the console.
 	 * @param color The color to use.
+	 * @see PrintColoredText()
 	 */
 	static void PrintColoredLine(const std::string& output, const Color color)
 	{
@@ -33,10 +35,11 @@ namespace Utils::Console
 	}
 
 	/**
-	 * Print out a colored character to the console. Will not create a new line.
+	 * Print out a single colored character to the console. Will not create a new line.
 	 * @param output What character to output to the console.
 	 * @param color The color to use.
-	 * @param endSpace Should a space be added to the end?
+	 * @param endSpace Should a space be added at the end?
+	 * @see PrintColoredText(const std::string& output, const Color color, const bool endSpace), PrintColoredLine()
 	 */
 	static void PrintColoredText(const char output, const Color color, const bool endSpace = true)
 	{
@@ -46,10 +49,11 @@ namespace Utils::Console
 	}
 
 	/**
-	 * Print out a colored message to the console. Will not create a new line.
+	 * Print out a colored message to the console. Will not create a new line, but can add a space to the end of the message.
 	 * @param output What to output to the console.
 	 * @param color The color to use.
-	 * @param endSpace Should a space be added to the end?
+	 * @param endSpace Should a space be added at the end?
+	 * @see PrintColoredText(const char output, const Color color, const bool endSpace), PrintColoredLine()
 	 */
 	static void PrintColoredText(const std::string& output, const Color color, const bool endSpace = true)
 	{
@@ -58,39 +62,46 @@ namespace Utils::Console
 			std::cout << ' ';
 	}
 
+	/**
+	 * Vector of colors to use for any "Colorful" output
+	 * @see PrintColorfulLine(), PrintColorfulAnimated(), PrintColorfulTitle()
+	 */
 	static const std::vector<Color> ColorfulLineColors = {
 		Colors::Red, Colors::Orange, Colors::Yellow, Colors::Lime, Colors::Green, Colors::Aqua, Colors::LightBlue,
 		Colors::Blue, Colors::DeepBlue, Colors::Purple, Colors::HotPink, Colors::Pink
 	};
 
 	/**
-	 * Print out a colourful line to the console. Will start a new line once finished.
+	 * Print out a colorful line to the console. Will start a new line once finished.
 	 * @param output The text to output.
+	 * @see PrintColorfulAnimated(), PrintColorfulTitle()
 	 */
 	static void PrintColorfulLine(const std::string& output)
 	{
-		int currentRainbowIndex = 0;
+		int currentColorfulIndex = 0;
+		// Loop through each character and output each one with a different color
 		for (const char character : output)
 		{
 			if (character == ' ') // Don't output a colored character if it is a space
 				std::cout << character;
 			else
 			{
-				PrintColoredText(character, ColorfulLineColors[currentRainbowIndex], false);
-				if (currentRainbowIndex == ColorfulLineColors.size() - 1)
-					currentRainbowIndex = 0;
+				PrintColoredText(character, ColorfulLineColors[currentColorfulIndex], false);
+				if (currentColorfulIndex == ColorfulLineColors.size() - 1) // Reset back to 0 if at the end
+					currentColorfulIndex = 0;
 				else
-					currentRainbowIndex++;
+					currentColorfulIndex++;
 			}
 		}
 		std::cout << "\n";
 	}
 
 	/**
-	 * Print a message to the console character by character by sleeping between each character.
-	 * @param output The text to output. Note that any "\n" will not work.
+	 * Print a message to the console, character by character, by sleeping between each character.
+	 * @param output The text to output. Note that any "\n"'s will not work.
 	 * @param delayBetweenCharacters The milliseconds between each output.
 	 * @param newLine Should a new line be started.
+	 * @see PrintAnimated(const std::string& output, const Color color, const int delayBetweenCharacters, const bool newLine)
 	 */
 	static void PrintAnimated(const std::string& output, const int delayBetweenCharacters = 20, const bool newLine = true)
 	{
@@ -104,13 +115,14 @@ namespace Utils::Console
 	}
 
 	/**
-	 * Print a colored message to the console character by character by sleeping between each character.
+	 * Print a colored message to the console, character by character, by sleeping between each character.
 	 * @param output The text to output. Note that any "\n" will not work.
 	 * @param color The text color
 	 * @param delayBetweenCharacters The milliseconds between each output.
 	 * @param newLine Should a new line be started once the output is finished.
+	 * @see PrintAnimated(const std::string& output, const int delayBetweenCharacters, const bool newLine)
 	 */
-	static void PrintAnimated(const std::string& output, Color color, const int delayBetweenCharacters = 20,
+	static void PrintAnimated(const std::string& output, const Color color, const int delayBetweenCharacters = 20,
 		const bool newLine = true)
 	{
 		for (const char i : output)
@@ -123,7 +135,7 @@ namespace Utils::Console
 	}
 
 	/**
-	 * Print a colorful message to the console character by character by sleeping between each character.
+	 * Print a colorful message to the console, character by character, by sleeping between each character.
 	 * @param output The text to output. Note that any "\n" will not work.
 	 * @param delayBetweenCharacters The milliseconds between each output.
 	 * @param newLine Should a new line be started once the output is finished.
@@ -131,18 +143,19 @@ namespace Utils::Console
 	static void PrintColorfulAnimated(const std::string& output, const int delayBetweenCharacters = 20,
 		const bool newLine = true)
 	{
-		int currentRainbowIndex = 0;
+		int currentColorfulIndex = 0;
+		// Loop through each character of the string
 		for (const char character : output)
 		{
 			if (character == ' ') // Don't output a colored character if it is a space
 				std::cout << character;
 			else
 			{
-				PrintColoredText(character, ColorfulLineColors[currentRainbowIndex], false);
-				if (currentRainbowIndex == ColorfulLineColors.size() - 1)
-					currentRainbowIndex = 0;
+				PrintColoredText(character, ColorfulLineColors[currentColorfulIndex], false);
+				if (currentColorfulIndex == ColorfulLineColors.size() - 1) // Reset back to 0 if at the end
+					currentColorfulIndex = 0;
 				else
-					currentRainbowIndex++;
+					currentColorfulIndex++;
 			}
 			SleepForMs(delayBetweenCharacters);
 		}
@@ -154,6 +167,7 @@ namespace Utils::Console
 	 * Print a splitter line using the splitter param and making it as long as the splitterLength param.
 	 * @param splitter The splitter character
 	 * @param splitterLength How many '-' to print
+	 * @see PrintSplitter(const char splitter, const Color color, const int splitterLength)
 	 */
 	static void PrintSplitter(const char splitter = '=', const int splitterLength = 80)
 	{
@@ -168,6 +182,7 @@ namespace Utils::Console
 	 * @param splitter The splitter character
 	 * @param color The color of the splitter
 	 * @param splitterLength How many '-' to print
+	 * @see PrintSplitter(const char splitter, const int splitterLength)
 	 */
 	static void PrintSplitter(const char splitter = '=', const Color color = Colors::White,
 		const int splitterLength = 80)
@@ -183,6 +198,8 @@ namespace Utils::Console
 	 * @param title The title to print, centered with the splitters
 	 * @param splitter The splitter character
 	 * @param splitterLength The length of the splitter
+	 * @see PrintTitle(const std::string& title, const Color splitterColor, const Color titleColor, const char splitter,
+	 * const int splitterLength)
 	 */
 	static void PrintTitle(const std::string& title, const char splitter = '=', const int splitterLength = 80)
 	{
@@ -200,6 +217,7 @@ namespace Utils::Console
 	 * @param titleColor The color of the title
 	 * @param splitter The splitter character
 	 * @param splitterLength The length of the splitter
+	 * @see PrintTitle(const std::string& title, const char splitter, const int splitterLength)
 	 */
 	static void PrintTitle(const std::string& title, const Color splitterColor, const Color titleColor,
 		const char splitter = '=', const int splitterLength = 80)
@@ -217,6 +235,7 @@ namespace Utils::Console
 	 * @param splitter The splitter character
 	 * @param splitterColor The splitter color
 	 * @param splitterLength The length of the splitter
+	 * @see PrintTitle()
 	 */
 	static void PrintColorfulTitle(const std::string& title, const Color splitterColor, const char splitter = '=',
 		const int splitterLength = 80)

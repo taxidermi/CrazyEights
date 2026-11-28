@@ -2,79 +2,68 @@
 #include <string>
 #include <vector>
 
-#include "../src/Structs/Color.h"
-
 /**
  * @brief Card class represents a single card when instantiated.
  */
 class Card
 {
 public:
-	static const std::string CardSuits[4]; // Declared/initalized in the source file
+	/** String array of all the possible card suits. */
+	static const std::string CardSuits[4]; // Declared/initialized in the source file
 
 private:
-	/**
-	 * Rank of card. Private, so must be accessed through getter and setter functions.
-	 */
+	/** Rank of card. Private, so must be accessed through getter and setter functions. */
 	int rank;
-	/**
-	 * Suit of card. Private, so must be accessed through getter and setter functions.
-	 */
+	/** Suit of card. Private, so must be accessed through getter and setter functions. */
 	std::string suit;
 public:
 	/**
 	 * Constructor to create a card. Requires an initial Rank and Suit when created.
-	 * \param init_rank An initial rank, as an integer (A=1, 2=2,... J=11, Q=12, K=13)
-	 * \param init_suit An initial suit, given as a string
+	 * @param initRank An initial rank, as an integer (A=1, 2=2,... J=11, Q=12, K=13)
+	 * @param initSuit An initial suit, given as a string
 	 */
-	Card(int init_rank, const std::string& init_suit);
+	Card(int initRank, const std::string& initSuit);
 
 	/**
 	 * Get the card's rank.
-	 * \return The rank of the card as an integer.
+	 * @return The rank of the card as an integer.
 	 */
 	int GetRank() const;
+	/**
+	 * Set a new rank for the card.
+	 * @param newRank An integer of the new card rank.
+	 */
+	void SetRank(int newRank);
 
 	/**
 	 * Get the card's suit.
-	 * \return The suit of the card as a string.
+	 * @return The suit of the card as a string.
 	 */
 	std::string GetSuit();
-
-	/**
-	 * Set a new rank for the card.
-	 * \param new_rank An integer of the new card rank.
-	 */
-	void SetRank(int new_rank);
 	/**
 	 * Set a new suit for the card.
-	 *
-	 * \param new_suit A string of the new card suit.
+	 * @param newSuit A string of the new card suit.
 	 */
-	void SetSuit(const std::string& new_suit);
+	void SetSuit(const std::string& newSuit);
 
 	/**
 	 * Get a string representation of the card.
-	 *
-	 * \return String representation of the card in the following format: "[rank] of [suit]".
+	 * @return String representation of the card in the following format: "[rank] of [suit]".
 	 */
 	std::string ToString();
 
 	/**
 	* Check if another card matches this card (is it the same rank or suit)
-	* \return True if the cards match one-another
+	* @return True if the cards match one-another
 	*/
 	bool DoesCardMatch(Card* otherCard) const;
 
 	/**
-	 * Get the score value of this card.
 	 * @return The score value of this card.
 	 */
 	int GetCardScore() const;
 
-	/**
-	* Create a random card and return it (Workshop session 5)
-	*/
+	/** Create a random card and return it (Workshop session 5) */
 	static Card* CreateRandomCard();
 
 	/**
@@ -85,18 +74,22 @@ public:
 	static std::string GetCardSuitFromOption(int option);
 
 	/**
-	 * Sort the passed cards by suit.
+	 * Sort the given cards by suit.
+	 * @param cards Vector of cards to sort.
+	 * @return Sorted vector of cards, in order by suit.
 	 */
 	static std::vector<Card*> SortCardsBySuit(const std::vector<Card*>& cards);
 
 	/**
-	 * Sort the passed cards by rank.
+	 * Sort the given cards by rank.
+	 * @param cards Vector of cards to sort.
+	 * @return Sorted vector of cards, in order by rank.
 	 */
 	static std::vector<Card*> SortCardsByRank(std::vector<Card*> cards);
 
 	/**
 	 * Sorts the passed cards by suit and rank.
-	 * @param cards Unsorted cards.
+	 * @param cards Vector of cards to sort.
 	 * @return Sorted vector of cards, by suit then rank.
 	 */
 	static std::vector<Card*> SortCards(std::vector<Card*> cards);
@@ -109,10 +102,5 @@ public:
 	 * @param cardToMatch Outputted cards will be green if they can match the passed card, red if not.
 	 */
 	static void PrintCards(const std::vector<Card*>& cards, bool includeCardIndex = false, int cardIndexOffset = 0, Card* cardToMatch = nullptr);
-
-	static const Color ClubsColor;
-	static const Color DiamondsColor;
-	static const Color HeartsColor;
-	static const Color SpadesColor;
 };
 

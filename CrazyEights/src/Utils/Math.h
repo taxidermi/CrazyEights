@@ -1,6 +1,9 @@
 ﻿#pragma once
 #include <cstdlib>
 
+/**
+ * Utility functions for performing any math. Includes random number generation functions.
+ */
 namespace Utils::Math
 {
     /**

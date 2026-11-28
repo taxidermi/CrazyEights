@@ -2,14 +2,34 @@
 
 #include "../template/Player.h"
 
+/**
+ * Bot class that is a child class of Player. Handles the player's turn by automatically picking
+ * options/actions at random.
+ * @see Player
+ */
 class Bot : public Player
 {
 public:
 	Bot(const std::string& botName, const Color color) : Player(botName, color) {}
 
-	PlayerTurn AskPlayerForTurn(Card* topCard) override;
+	/**
+	 * Handle the bot's turn. The bot will automatically choose the appropriate turn action, and then perform the selected action.
+	 * @param round Reference to the current round object.
+	 * @return Result of the bot's turn, if they win or pass their turn.
+	 */
 	PlayerTurnResult HandlePlayerTurn(Round* round) override;
 
-private:
+protected:
+	/**
+	* Ask the bot what action they want to perform. Automatically picks the PLACE option if they have any matchable cards.
+	* @param topCard The card that is on top of the discard pile, which the bot needs to match.
+	*/
+	PlayerTurnAction AskPlayerForTurn(Card* topCard) override;
+	/**
+	 * Handle the bot placing a card. Happens during the 'HandlePlayerTurn' function.
+	 * @param round Current round reference
+	 * @param card Card to place
+	 * @return The result of placing the card. Includes "FAILED" and "WON" as results.
+	 */
 	PlayerPlaceCardResult HandlePlacingCard(Round* round, Card* card) override;
 };

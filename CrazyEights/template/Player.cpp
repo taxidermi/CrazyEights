@@ -1,26 +1,26 @@
 #include "Player.h"
 
-#include "../src/Utils/Utils.h"
-#include "../src/Round.h"
 #include "Deck.h"
 #include "Card.h"
+#include "../src/Utils/Utils.h"
+#include "../src/Round.h"
 #include "../src/Utils/Input.h"
 #include "../src/Structs/Color.h"
 
 Player::Player()
 {
-	this->name = "Unamed Player";
-	this->hand = {};
-	this->score = 0;
-	this->playerColor = Colors::White;
+	name = "Unnamed Player";
+	hand = {};
+	score = 0;
+	playerColor = Colors::White;
 }
 
 Player::Player(const std::string& playerName, const Color color)
 {
-	this->name = playerName;
-	this->hand = {};
-	this->score = 0;
-	this->playerColor = color;
+	name = playerName;
+	hand = {};
+	score = 0;
+	playerColor = color;
 }
 
 Player::~Player()
@@ -35,39 +35,36 @@ void Player::Cleanup()
 
 std::string Player::GetName()
 {
-	return this->name;
+	return name;
 }
 
-void Player::SetName(const std::string& new_name)
+void Player::SetName(const std::string& newName)
 {
-	this->name = new_name;
+	name = newName;
 }
 
 int Player::GetHandSize() const
 {
-	return static_cast<int>(this->hand.size());
+	return static_cast<int>(hand.size());
 }
 
 std::vector<Card*> Player::GetHand()
 {
-	return this->hand;
+	return hand;
 }
 
 void Player::ClearHand()
 {
-	// Reverse loop through the player's hand, as it's faster than using a normal for loop (i think) because removing
-	// things from a vector causes it to get updated and move items up or down.
+	// Reverse loop through the player's hand, as it's faster than using a normal for loop starting at the beginning,
+	// because adding or removing things from a vector causes it to get updated and shift items up or down.
 	for (int i = GetHandSize() - 1; i >= 0; --i)
-	{
-		const Card* card = GetCard(i); // Get the card, which also removes it from the hand vector
-		delete card;
-	}
-	this->hand.clear();
+		delete hand[i];
+	hand.clear();
 }
 
 bool Player::IsEmpty() const
 {
-	return this->hand.empty();
+	return hand.empty();
 }
 
 void Player::SortHand()
@@ -87,39 +84,61 @@ void Player::SetPlayerColor(const Color newColor)
 
 Card* Player::PeekCard(const int index) const
 {
-	return this->hand[index];
+	return hand[index];
 }
 
 Card* Player::GetCard(const int index)
 {
-	//Temporary variable must be created to return object after deleting card from vector.
-	Card* card = this->hand[index];
+	// Temporary variable must be created to return object after deleting card from vector.
+	Card* card = hand[index];
 	RemoveCard(index);
 	return card;
 }
 
-void Player::AddCard(Card* new_card)
+void Player::AddCard(Card* newCard)
 {
-	this->hand.push_back(new_card);
-	for (const std::function<void(Card*)>& onCardAddedFunc : OnCardAddedSignals)
-		onCardAddedFunc(new_card);
-	OnCardAdded(new_card);
+	hand.push_back(newCard);
+	OnCardAdded(newCard);
+	// Emit "OnCardAdded" signal
+	for (int i = static_cast<int>(OnCardAddedSignals.size()) - 1; i > 0; i--)
+	{
+		const std::function<void(Card*)>& onCardAddedFunc = OnCardAddedSignals[i];
+		if (onCardAddedFunc == nullptr)
+		{
+			OnCardAddedSignals.erase(OnCardAddedSignals.begin() + i);
+			continue;
+		}
+		onCardAddedFunc(newCard);
+	}
 }
 
-void Player::RemoveCard(const int index)
+bool Player::RemoveCard(const int index)
 {
-	Card* card = this->hand[index];
-	this->hand.erase(this->hand.begin() + index);
-	for (const std::function<void(Card*)>& onCardRemovedFunc : OnCardRemovedSignals)
-		onCardRemovedFunc(card);
+	if (index < 0 || index > hand.size() - 1)
+		return false;
+	Card* removedCard = hand[index]; // Store the card temporarily to then use it after erasing it
+	hand.erase(hand.begin() + index);
+	OnCardRemoved(removedCard);
+	// Emit "OnCardRemoved" signal
+	for (int i = static_cast<int>(OnCardRemovedSignals.size()) - 1; i > 0; i--)
+	{
+		const std::function<void(Card*)>& onCardRemovedFunc = OnCardRemovedSignals[i];
+		if (onCardRemovedFunc == nullptr)
+		{
+			OnCardRemovedSignals.erase(OnCardRemovedSignals.begin() + i);
+			continue;
+		}
+		onCardRemovedFunc(removedCard);
+	}
+	return true;
 }
 
 bool Player::RemoveCard(const Card* cardToRemove)
 {
-	for (int i = 0; i < this->hand.size(); i++)
+	// Loop through the player's hand to find the cardToRemove
+	for (int i = 0; i < hand.size(); i++)
 	{
-		Card* card = this->hand[i];
-		if (card == cardToRemove)
+		if (hand[i] == cardToRemove)
 		{
 			RemoveCard(i);
 			return true;
@@ -130,6 +149,7 @@ bool Player::RemoveCard(const Card* cardToRemove)
 
 int Player::FindCard(const int rank) const
 {
+	// Loop through the player's hand and return the first card matching the given rank
 	for (int i = 0; i < GetHandSize(); i++)
 	{
 		const Card* card = PeekCard(i);
@@ -141,8 +161,9 @@ int Player::FindCard(const int rank) const
 	return -1;
 }
 
-int Player::FindCard(const std::string &suit) const
+int Player::FindCard(const std::string& suit) const
 {
+	// Loop through the player's hand and return the first card matching the given suit
 	for (int i = 0; i < GetHandSize(); i++)
 	{
 		Card* card = PeekCard(i);
@@ -156,6 +177,7 @@ int Player::FindCard(const std::string &suit) const
 
 int Player::FindCard(const int rank, const std::string &suit) const
 {
+	// Loop through the player's hand and return the first card matching the given rank and suit
 	for (int i = 0; i < GetHandSize(); i++)
 	{
 		Card* card = PeekCard(i);
@@ -169,11 +191,11 @@ int Player::FindCard(const int rank, const std::string &suit) const
 
 int Player::GetCardIndex(const Card* cardToFind) const
 {
+	// Loop through the player's hand and return the index of cardToFind
 	for (int i = 0; i < GetHandSize(); i++)
 	{
-		Card* card = PeekCard(i);
-		if (card == cardToFind)
-			return true;
+		if (PeekCard(i) == cardToFind)
+			return i;
 	}
 	return -1;
 }
@@ -181,7 +203,8 @@ int Player::GetCardIndex(const Card* cardToFind) const
 std::vector<Card*> Player::GetMatchableCards(Card* otherCard) const
 {
 	std::vector<Card*> matchableCards = {};
-	for (Card* card : this->hand)
+	// Loop through the player's hand and add all the matching cards to the vector
+	for (Card* card : hand)
 	{
 		if (card->DoesCardMatch(otherCard))
 			matchableCards.push_back(card);
@@ -191,7 +214,8 @@ std::vector<Card*> Player::GetMatchableCards(Card* otherCard) const
 
 bool Player::CanPlayerMatchCard(Card* otherCard) const
 {
-	for (const Card* card : this->hand)
+	// Loop through the player's hand to see if they have a card that can match the otherCard
+	for (const Card* card : hand)
 	{
 		if (card->DoesCardMatch(otherCard))
 			return true;
@@ -201,41 +225,42 @@ bool Player::CanPlayerMatchCard(Card* otherCard) const
 
 void Player::ChangeScoreBy(const int toAdd)
 {
-	this->score += toAdd;
+	score += toAdd;
 }
 
 void Player::SetScore(const int newScore)
 {
-	this->score = newScore;
+	score = newScore;
 }
 
 int Player::GetScore() const
 {
-	return this->score;
+	return score;
 }
 
 int Player::SumHand() const {
 	int total = 0;
-	for (const Card* c : this->hand)
-		total += c->GetRank();
+	for (const Card* card : hand)
+		total += card->GetRank();
 	return total;
 }
 
-PlayerTurn Player::AskPlayerForTurn(Card* topCard)
+PlayerTurnAction Player::AskPlayerForTurn(Card* topCard)
 {
+	// Give the player their turn options and ask for input, checking if the player can place any cards
 	const bool canPlayerMatchCard = CanPlayerMatchCard(topCard);
-	const std::string askMessage = "What would you like to do? Draw [1], Place [" + std::string(canPlayerMatchCard ? "2]" : "No matching cards]") + ": ";
+	const std::string askMessage = "What would you like to do? Draw [1], Place [" +
+		std::string(canPlayerMatchCard ? "2]" : "No matching cards]") + ": ";
 	const int playerTurnInput = Utils::Input::AskUserForInput(askMessage, 1, canPlayerMatchCard ? 2 : 1);
-	return static_cast<PlayerTurn>(playerTurnInput - 1); // We - 1 from it because the user input option starts at 1 (better for user)
+	return static_cast<PlayerTurnAction>(playerTurnInput - 1); // - 1, as the user input begins at 1
 }
 
 PlayerTurnResult Player::HandlePlayerTurn(Round* round)
 {
-	PlayerTurnResult turnResult = PlayerTurnResult::PASS;
-	// Ask player for their turn
+	// Ask player what they would like to do for their turn
 	switch (AskPlayerForTurn(round->GetDiscardPile()->PeekTopCard()))
 	{
-		case PlayerTurn::DRAW:
+		case PlayerTurnAction::DRAW:
 		{
 			// Draw card(s) until a matching card is drawn
 			Card* drawnCard = nullptr;
@@ -245,55 +270,53 @@ PlayerTurnResult Player::HandlePlayerTurn(Round* round)
 				// If the draw deck is empty, refill it using the discard pile
 				if (round->GetCardDeck()->IsEmpty())
 					round->RefillDeck();
+				// Take a card from the top of the card deck, add it to the player's hand and output it
 				drawnCard = round->GetCardDeck()->GetTopCard();
 				if (drawnCard == nullptr)
 					continue;
 				AddCard(drawnCard);
 				std::cout << "Drew card: ";
 				Utils::Console::PrintColoredText(drawnCard->ToString(), drawnCard->DoesCardMatch(topCard) ?
-					Colors::Green : Colors::Red);
+					Colors::Green : Colors::Red); // Green if the drawn card matches the top card, red if not
 				std::cout << "\n";
-				Utils::SleepForMs(300);
+				Utils::SleepForMs(300); // Small delay between each draw to make it look nicer
 			}
-			// Give player option to place or keep(?) card
+			// Give player option to place or keep (if they want to, not sure why you would) the drawn card
 			const int playerOption = Utils::Input::AskUserForInput("What would you like to do with the drawn card? "
-									   "([1] Keep, [2] Place): ", 1, 2);
+									   "[1] Keep, [2] Place: ", 1, 2);
 			if (playerOption == 1) // Keep drawn card
 				std::cout << "Keeping card, "; // no \n, adds the "ending turn" line to it
 			else if (playerOption == 2) // Place drawn card
+			{
 				// Take and place card onto discard pile. Will check if player wins and handle the type of card
-				HandlePlacingCard(round, drawnCard);
-			break;
+				if (HandlePlacingCard(round, drawnCard) == PlayerPlaceCardResult::WON)
+					return PlayerTurnResult::WIN;
+			}
+			return PlayerTurnResult::PASS; // PASS if the player kept or placed a card
 		}
-		case PlayerTurn::PLACE:
+		case PlayerTurnAction::PLACE:
 		{
+			Card* cardToPlace = nullptr;
 			while (true)
 			{
 				const int cardToPlaceIndex = Utils::Input::AskUserForInput("What card would you like to place?: ",
-				1,GetHandSize());
-				// Get the card index to remove. -1 off the index, as the player's hand output is offset with the same value
-				Card* cardToPlace = PeekCard(cardToPlaceIndex - 1);
-				// Check if the player can place the card
-				if (!cardToPlace->DoesCardMatch(round->GetDiscardPile()->PeekTopCard())) // Card does not match the top card
+					1,GetHandSize());
+				// Get the card index to remove. -1 off the index, as the user input begins at 1 and ends using the hand's size
+				cardToPlace = PeekCard(cardToPlaceIndex - 1);
+				// Check if the player can place the card (matches with the top card)
+				if (!cardToPlace->DoesCardMatch(round->GetDiscardPile()->PeekTopCard()))
 					std::cout << "You cannot place this card, it does not match the top card!\n";
 				else // Card does match the top card, selected card can be placed
-				{
-					// Take and place card onto discard pile. Will check if player wins and handle the type of card
-					PlayerPlaceCardResult placeCardResult = HandlePlacingCard(round, cardToPlace);
-					if (placeCardResult == PlayerPlaceCardResult::PLACED)
-						turnResult = PlayerTurnResult::PASS;
-					else if (placeCardResult == PlayerPlaceCardResult::WON)
-						turnResult = PlayerTurnResult::WIN;
 					break;
-				}
 			}
-			break;
+			// Take and place card onto discard pile. Will check if player wins and handle the type of card
+			if (HandlePlacingCard(round, cardToPlace) == PlayerPlaceCardResult::WON)
+				return PlayerTurnResult::WIN;
+			return PlayerTurnResult::PASS; // PASS if they placed a card
 		}
 	default:
-		break;
+		return PlayerTurnResult::PASS;
 	}
-
-	return turnResult;
 }
 
 PlayerPlaceCardResult Player::HandlePlacingCard(Round* round, Card* card)
@@ -309,11 +332,7 @@ PlayerPlaceCardResult Player::HandlePlacingCard(Round* round, Card* card)
 	}
 	// Check if player's hand is empty (they win!)
 	if (GetHandSize() == 0)
-	{
-		round->UpdateRoundState(RoundState::FINISHED); // Exit game while loop
-		round->OnRoundFinished(this); // This player won!
 		return PlayerPlaceCardResult::WON;
-	}
 	// Check if the card placed was an 8. If so, give the player the option to pick a suit
 	if (card->GetRank() == 8)
 	{
@@ -328,32 +347,32 @@ PlayerPlaceCardResult Player::HandlePlacingCard(Round* round, Card* card)
 
 void Player::OutputHand(const bool includeCardIndex, const int cardIndexOffset, Card* cardToMatch) const
 {
-	//Iterate through each card in hand and output toString for each one
-	/*for (Card* c : this->hand)
-		std::cout << c->ToString() << std::endl;*/
-	Card::PrintCards(this->hand, includeCardIndex, cardIndexOffset, cardToMatch);
+	// Iterate through each card in hand and output toString for each one
+	/*for (Card* card : hand)
+		std::cout << card->ToString() << std::endl;*/
+	// Print the player's card in a clean format, also printing them in different colors
+	// depending on if they match the cardToMatch
+	Card::PrintCards(hand, includeCardIndex, cardIndexOffset, cardToMatch);
 }
 
 void Player::OutputPlayerTurnTitle()
 {
 	//Utils::Console::PrintTitle(player->GetName() + "'s turn", '-');
-	Utils::Console::PrintSplitter('-', 80);
+	Utils::Console::PrintSplitter('-', 80); // Top splitter
 	const std::string title = GetName() + "'s turn";
 	const int centerSpaces = (80 - static_cast<int>(title.size())) / 2;
-	std::cout << std::string(centerSpaces, ' ');
+	std::cout << std::string(centerSpaces, ' '); // Center middle text
 	Utils::Console::PrintColoredText(GetName(), GetPlayerColor(), false);
 	std::cout << "'s turn\n";
-	Utils::Console::PrintSplitter('-', 80);
+	Utils::Console::PrintSplitter('-', 80); // Bottom splitter
 }
 
-void Player::OnCardAdded(Card* card)
+void Player::OnCardAdded(Card* addedCard)
 {
-
 }
 
-void Player::OnCardRemoved(Card* card)
+void Player::OnCardRemoved(Card* removedCard)
 {
-
 }
 
 std::vector<Player*> Player::SortPlayersByScore(std::vector<Player*> players)
@@ -371,7 +390,7 @@ std::vector<Player*> Player::SortPlayersByScore(std::vector<Player*> players)
 			}
 		}
 	}
-	// Flip sorted list of players to sort them from first to last place
+	// Flip sorted list of players to sort them from first place to last (highest score to lowest)
 	std::reverse(players.begin(), players.end());
 	return players;
 }
