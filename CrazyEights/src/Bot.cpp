@@ -29,24 +29,12 @@ PlayerTurnResult Bot::HandlePlayerTurn(Round* round)
         case PlayerTurnAction::DRAW:
         {
             // Draw card(s) until a matching card is drawn
-			Card* drawnCard = nullptr;
-			Card* topCard = round->GetDiscardPile()->GetTopCard();
-			while (drawnCard == nullptr || !drawnCard->DoesCardMatch(topCard))
-			{
-				// If the draw deck is empty, refill it using the discard pile
-				if (round->GetCardDeck()->IsEmpty())
-					round->RefillDeck();
-				// Take a card from the top of the card deck, add it to the player's hand and output it
-				drawnCard = round->GetCardDeck()->GetTopCard();
-				if (drawnCard == nullptr)
-					continue;
-				AddCard(drawnCard);
-				std::cout << "Drew card: ";
-				Utils::Console::PrintColoredText(drawnCard->ToString(), drawnCard->DoesCardMatch(topCard) ?
-					Colors::Green : Colors::Red); // Green if the drawn card matches the top card, red if not
-				std::cout << "\n";
-				Utils::SleepForMs(300); // Small delay between each draw to make it look nicer
-			}
+            Card* drawnCard = round->HandleDrawingCards(this);
+            if (drawnCard == nullptr)
+            {
+                std::cout << "[ERROR] Failed to draw a card!\n";
+                return PlayerTurnResult::PASS;
+            }
             // Once bot draws card, get them to place it. Output a fake user input message
             std::cout << "What would you like to do with the drawn card? [1] Keep, [2] Place: 2\n";
             // Take and place card onto discard pile. Will check if bot wins and handle the type of card

@@ -82,6 +82,13 @@ public:
 	bool DiscardCard(Player* player, Card* card) const;
 
 	/**
+	 * Handle drawing cards for the given player. Handles refilling the draw pile if it runs out with the discard pile.
+	 * @param player The player that is drawing cards.
+	 * @return The drawn card that matches the current top card.
+	 */
+	Card* HandleDrawingCards(Player* player) const;
+
+	/**
 	 * Handle the round when a player wins.
 	 * @param winningPlayer The player that has won the round.
 	 */

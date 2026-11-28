@@ -263,23 +263,11 @@ PlayerTurnResult Player::HandlePlayerTurn(Round* round)
 		case PlayerTurnAction::DRAW:
 		{
 			// Draw card(s) until a matching card is drawn
-			Card* drawnCard = nullptr;
-			Card* topCard = round->GetDiscardPile()->GetTopCard();
-			while (drawnCard == nullptr || !drawnCard->DoesCardMatch(topCard))
+			Card* drawnCard = round->HandleDrawingCards(this);
+			if (drawnCard == nullptr)
 			{
-				// If the draw deck is empty, refill it using the discard pile
-				if (round->GetCardDeck()->IsEmpty())
-					round->RefillDeck();
-				// Take a card from the top of the card deck, add it to the player's hand and output it
-				drawnCard = round->GetCardDeck()->GetTopCard();
-				if (drawnCard == nullptr)
-					continue;
-				AddCard(drawnCard);
-				std::cout << "Drew card: ";
-				Utils::Console::PrintColoredText(drawnCard->ToString(), drawnCard->DoesCardMatch(topCard) ?
-					Colors::Green : Colors::Red); // Green if the drawn card matches the top card, red if not
-				std::cout << "\n";
-				Utils::SleepForMs(300); // Small delay between each draw to make it look nicer
+				std::cout << "[ERROR] Failed to draw a card!\n";
+				return PlayerTurnResult::PASS;
 			}
 			// Give player option to place or keep (if they want to, not sure why you would) the drawn card
 			const int playerOption = Utils::Input::AskUserForInput("What would you like to do with the drawn card? "

@@ -190,6 +190,35 @@ bool Round::DiscardCard(Player* player, Card* card) const {
 	return true;
 }
 
+Card* Round::HandleDrawingCards(Player* player) const
+{
+	// Draw card(s) until a matching card is drawn
+	Card* drawnCard = nullptr;
+	Card* topCard = discardPile->PeekTopCard();
+	while (drawnCard == nullptr || !drawnCard->DoesCardMatch(topCard))
+	{
+		// If the draw deck is empty, refill it using the discard pile
+		if (cardDeck->IsEmpty())
+			RefillDeck();
+		if (cardDeck->IsEmpty()) // If the draw deck is still empty (no cards at all), the player cannot draw
+		{
+			Utils::Console::PrintColoredLine("There are no more cards to draw!", Colors::Red);
+			return nullptr;
+		}
+		// Take a card from the top of the card deck, add it to the player's hand and output it
+		drawnCard = cardDeck->GetTopCard();
+		if (drawnCard == nullptr)
+			continue;
+		player->AddCard(drawnCard);
+		std::cout << "Drew card: ";
+		Utils::Console::PrintColoredText(drawnCard->ToString(), drawnCard->DoesCardMatch(topCard) ?
+			Colors::Green : Colors::Red); // Green if the drawn card matches the top card, red if not
+		std::cout << "\n";
+		Utils::SleepForMs(300); // Small delay between each draw to make it look nicer
+	}
+	return drawnCard;
+}
+
 void Round::RefillDeck() const {
 	// Store the current top card from the discard pile
 	Card* currentTopCard = discardPile->GetTopCard();
