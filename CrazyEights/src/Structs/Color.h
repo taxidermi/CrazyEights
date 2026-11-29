@@ -100,6 +100,6 @@ namespace Colors
     /** Vector of player colors */
     static const std::vector<Color> PlayerColors =
     {
-        LightRed, Orange, Yellow, Lime, Green, Aqua, LightBlue, DeepBlue, Purple, HotPink, Pink
+        LightRed, Orange, Yellow, Lime, Green, Aqua, LightBlue, Blue, HotPink, Pink
     };
 }

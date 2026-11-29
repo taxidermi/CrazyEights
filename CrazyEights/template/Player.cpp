@@ -175,7 +175,7 @@ int Player::FindCard(const std::string& suit) const
 	return -1;
 }
 
-int Player::FindCard(const int rank, const std::string &suit) const
+int Player::FindCard(const int rank, const std::string& suit) const
 {
 	// Loop through the player's hand and return the first card matching the given rank and suit
 	for (int i = 0; i < GetHandSize(); i++)
@@ -249,10 +249,15 @@ PlayerTurnAction Player::AskPlayerForTurn(Card* topCard)
 {
 	// Give the player their turn options and ask for input, checking if the player can place any cards
 	const bool canPlayerMatchCard = CanPlayerMatchCard(topCard);
-	const std::string askMessage = "What would you like to do? Draw [1], Place [" +
-		std::string(canPlayerMatchCard ? "2]" : "No matching cards]") + ": ";
-	const int playerTurnInput = Utils::Input::AskUserForInput(askMessage, 1, canPlayerMatchCard ? 2 : 1);
+	const int playerTurnInput = Utils::Input::AskUserForInput(GetPlayerAskTurnMessage(canPlayerMatchCard),
+		1, canPlayerMatchCard ? 2 : 1, true);
 	return static_cast<PlayerTurnAction>(playerTurnInput - 1); // - 1, as the user input begins at 1
+}
+
+std::string Player::GetPlayerAskTurnMessage(const bool canPlayerMatchCard)
+{
+	return "What would you like to do? Draw [1], Place [" +
+		std::string(canPlayerMatchCard ? "2]" : "No matching cards!]") + ": ";
 }
 
 PlayerTurnResult Player::HandlePlayerTurn(Round* round)
@@ -265,15 +270,12 @@ PlayerTurnResult Player::HandlePlayerTurn(Round* round)
 			// Draw card(s) until a matching card is drawn
 			Card* drawnCard = round->HandleDrawingCards(this);
 			if (drawnCard == nullptr)
-			{
-				std::cout << "[ERROR] Failed to draw a card!\n";
 				return PlayerTurnResult::PASS;
-			}
 			// Give player option to place or keep (if they want to, not sure why you would) the drawn card
 			const int playerOption = Utils::Input::AskUserForInput("What would you like to do with the drawn card? "
-									   "[1] Keep, [2] Place: ", 1, 2);
+									   "[1] Keep, [2] Place: ", 1, 2, true);
 			if (playerOption == 1) // Keep drawn card
-				std::cout << "Keeping card, "; // no \n, adds the "ending turn" line to it
+				Utils::Console::PrintAnimated("Keeping card, ", Colors::White); // no \n, adds the "ending turn" line to it
 			else if (playerOption == 2) // Place drawn card
 			{
 				// Take and place card onto discard pile. Will check if player wins and handle the type of card
@@ -287,13 +289,14 @@ PlayerTurnResult Player::HandlePlayerTurn(Round* round)
 			Card* cardToPlace = nullptr;
 			while (true)
 			{
-				const int cardToPlaceIndex = Utils::Input::AskUserForInput("What card would you like to place?: ",
-					1,GetHandSize());
+				const int cardToPlaceIndex = Utils::Input::AskUserForInput("What card would you like to place? "
+					"(1-" + std::to_string(GetHandSize()) + "): ",1,GetHandSize(), true);
 				// Get the card index to remove. -1 off the index, as the user input begins at 1 and ends using the hand's size
 				cardToPlace = PeekCard(cardToPlaceIndex - 1);
 				// Check if the player can place the card (matches with the top card)
 				if (!cardToPlace->DoesCardMatch(round->GetDiscardPile()->PeekTopCard()))
-					std::cout << "You cannot place this card, it does not match the top card!\n";
+					Utils::Console::PrintAnimated("You cannot place this card, it does not match the top card!",
+						Colors::LightRed, false, 15);
 				else // Card does match the top card, selected card can be placed
 					break;
 			}
@@ -312,10 +315,11 @@ PlayerPlaceCardResult Player::HandlePlacingCard(Round* round, Card* card)
 	// Take and place card onto discard pile
 	if (!round->DiscardCard(this, card))
 	{
-		std::cout << "[ERROR] Failed to discard card";
+		std::string errorMessage = "[ERROR] Failed to discard card";
 		if (card != nullptr)
-			std::cout << ": " << card->ToString();
-		std::cout << "!\n";
+			errorMessage += ": " + card->ToString();
+		errorMessage += '!';
+		Utils::Console::PrintColoredLine(errorMessage, Colors::Red);
 		return PlayerPlaceCardResult::FAILED;
 	}
 	// Check if player's hand is empty (they win!)
@@ -323,36 +327,47 @@ PlayerPlaceCardResult Player::HandlePlacingCard(Round* round, Card* card)
 		return PlayerPlaceCardResult::WON;
 	// Check if the card placed was an 8. If so, give the player the option to pick a suit
 	if (card->GetRank() == 8)
-	{
-		// Offset option/index by 1 so user doesn't have to press 0
-		const int newSuitOption = Utils::Input::AskUserForInput("An eight was played! Pick the next suit ([1] Clubs, "
-											 "[2] Diamonds, [3] Hearts, [4] Spades): ", 1, 4);
-		card->SetSuit(Card::GetCardSuitFromOption(newSuitOption - 1));
-		std::cout << "Suit picked: " << card->GetSuit() << "\n";
-	}
+		HandlePlacingEight(card);
 	return PlayerPlaceCardResult::PLACED;
 }
 
-void Player::OutputHand(const bool includeCardIndex, const int cardIndexOffset, Card* cardToMatch) const
+void Player::HandlePlacingEight(Card* card)
+{
+	// Output the suits that the player can pick
+	Utils::Console::PrintAnimated("An eight was played! Pick the next suit ", Colors::White);
+	for (int i = 0; i < Card::CardSuits->length() - 1; i++)
+	{
+		const std::string cardSuit = Card::CardSuits[i];
+		// Green if the player has a card of this suit in their hand, red if they do not
+		const Color suitColor = FindCard(cardSuit) != -1 ? Colors::Green : Colors::Red; // + 1 as user input starts at 1, not 0
+		Utils::Console::PrintAnimated('[' + std::to_string(i + 1) + "] " + cardSuit + ' ', suitColor);
+	}
+	const int newSuitOption = Utils::Input::AskUserForInput("", 1, 4);
+	card->SetSuit(Card::GetCardSuitFromOption(newSuitOption - 1)); // - 1 as user input starts at 1, not 0
+	Utils::Console::PrintAnimated("Suit picked: " + card->GetSuit(), Colors::White, true);
+}
+
+void Player::OutputHand(const bool includeCardIndex, const int cardIndexOffset, Card* cardToMatch, const bool animated,
+                        const int animatedDelayBetweenCharacters) const
 {
 	// Iterate through each card in hand and output toString for each one
 	/*for (Card* card : hand)
 		std::cout << card->ToString() << std::endl;*/
 	// Print the player's card in a clean format, also printing them in different colors
 	// depending on if they match the cardToMatch
-	Card::PrintCards(hand, includeCardIndex, cardIndexOffset, cardToMatch);
+	Card::PrintCards(hand, includeCardIndex, cardIndexOffset, cardToMatch, animated, animatedDelayBetweenCharacters);
 }
 
 void Player::OutputPlayerTurnTitle()
 {
 	//Utils::Console::PrintTitle(player->GetName() + "'s turn", '-');
-	Utils::Console::PrintSplitter('-', 80); // Top splitter
+	Utils::Console::PrintSplitter('-', Colors::White, 80); // Top splitter
 	const std::string title = GetName() + "'s turn";
 	const int centerSpaces = (80 - static_cast<int>(title.size())) / 2;
 	std::cout << std::string(centerSpaces, ' '); // Center middle text
-	Utils::Console::PrintColoredText(GetName(), GetPlayerColor(), false);
-	std::cout << "'s turn\n";
-	Utils::Console::PrintSplitter('-', 80); // Bottom splitter
+	Utils::Console::PrintColoredText(GetName(), GetPlayerColor());
+	Utils::Console::PrintColoredText("'s turn\n", Colors::White);
+	Utils::Console::PrintSplitter('-', Colors::White, 80); // Bottom splitter
 }
 
 void Player::OnCardAdded(Card* addedCard)

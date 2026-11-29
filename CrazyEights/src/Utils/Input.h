@@ -21,19 +21,26 @@ namespace Utils::Input
      * Ask the user for input. Outputs a message before receiving input.
      * @tparam T The type of value to return.
      * @param askMessage What message to output before receiving input.
+     * @param animated Should the outputted message be animated.
+     * @param animatedDelayBetweenCharacters The animated delay between each outputted character.
      * @return The value that the user inputted, of type "T".
      * @see AskUserForInput(const std::string &askMessage, const int min, const int max, const bool animated,
         const int animatedDelayBetweenCharacters)
      */
     template <typename T>
-    static T AskUserForInput(const std::string& askMessage)
+    static T AskUserForInput(const std::string& askMessage, const bool animated = false,
+        const int animatedDelayBetweenCharacters = 25)
     {
         T userInput{};
-        std::cout << askMessage;
+        if (animated)
+            Console::PrintAnimated(askMessage, false, animatedDelayBetweenCharacters);
+        else
+            Console::PrintColoredText(askMessage);
+        std::cin.clear();
         while (!(std::cin >> userInput)) {
             std::cin.clear(); // Clear error flags
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(),'\n'); // Ignore bad input
-            std::cout << "Invalid input! " << askMessage;
+            Console::PrintColoredText("Invalid input! " + askMessage);
         }
         return userInput;
     }
@@ -48,18 +55,19 @@ namespace Utils::Input
      * @param animatedDelayBetweenCharacters The animated delay between each outputted character.
      * @return The number that the user inputted.
      */
-    static int AskUserForInput(const std::string &askMessage, const int min, const int max, const bool animated = false,
-        const int animatedDelayBetweenCharacters = 20)
+    static int AskUserForInput(const std::string& askMessage, const int min, const int max, const bool animated = false,
+        const int animatedDelayBetweenCharacters = 25)
     {
         int userInput;
         if (animated)
-            Console::PrintAnimated(askMessage, animatedDelayBetweenCharacters, false);
+            Console::PrintAnimated(askMessage, false, animatedDelayBetweenCharacters);
         else
-            std::cout << askMessage;
+            Console::PrintColoredText(askMessage);
+        std::cin.clear();
         while (!(std::cin >> userInput) || userInput < min || userInput > max) {
             std::cin.clear(); // Clear error flags
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); // Ignore bad input
-            std::cout << "Invalid input! " << askMessage;
+            Console::PrintColoredText("Invalid input! " + askMessage);
         }
 
         return userInput;

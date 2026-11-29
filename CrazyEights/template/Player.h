@@ -207,8 +207,11 @@ public:
 	 * to input a card to use/place, but you don't want them to have to reach over to 0.
 	 * @param cardToMatch The player's cards will be colored in red or green depending on if the player can
 	 * match this card.
+	 * @param animated Should the outputted message be animated.
+     * @param animatedDelayBetweenCharacters The animated delay between each outputted character.
 	 */
-	void OutputHand(bool includeCardIndex = false, int cardIndexOffset = 0, Card* cardToMatch = nullptr) const;
+	void OutputHand(bool includeCardIndex = false, int cardIndexOffset = 0, Card* cardToMatch = nullptr, bool animated = false,
+		int animatedDelayBetweenCharacters = 15) const;
 
 	/** Output a turn title message for the player. */
 	void OutputPlayerTurnTitle();
@@ -226,6 +229,11 @@ protected:
 	* @param topCard The card that is on top of the discard pile, which the player needs to match.
 	*/
 	virtual PlayerTurnAction AskPlayerForTurn(Card* topCard);
+	/**
+	 * @param canPlayerMatchCard Can the player match the current top card.
+	 * @return The message to ask the player when asking for their turn.
+	 */
+	static std::string GetPlayerAskTurnMessage(bool canPlayerMatchCard);
 
 	/**
 	 * Handle the player placing a card. Happens during the 'HandlePlayerTurn' function.
@@ -234,6 +242,12 @@ protected:
 	 * @return The result of placing the card. Includes "FAILED" and "WON" as results.
 	 */
 	virtual PlayerPlaceCardResult HandlePlacingCard(Round* round, Card* card);
+
+	/**
+	 * Handle the player placing a card of the rank '8'.
+	 * @param card The eight card to place. Must be placed in the discard pile beforehand.
+	 */
+	virtual void HandlePlacingEight(Card* card);
 
 public:
 	/** Array of function wrappers for when a card gets added to the hand. Use like signals. */

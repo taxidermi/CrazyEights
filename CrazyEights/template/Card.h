@@ -100,7 +100,10 @@ public:
 	 * @param includeCardIndex Should the index of the card be printed (in [] brackets)
 	 * @param cardIndexOffset Offset the card index, for making user input nicer
 	 * @param cardToMatch Outputted cards will be green if they can match the passed card, red if not.
+	 * @param animated Should the outputted cards be animated.
+	 * @param animatedDelayBetweenCharacters The animated delay between each outputted character.
 	 */
-	static void PrintCards(const std::vector<Card*>& cards, bool includeCardIndex = false, int cardIndexOffset = 0, Card* cardToMatch = nullptr);
+	static void PrintCards(const std::vector<Card*>& cards, bool includeCardIndex = false, int cardIndexOffset = 0,
+		Card* cardToMatch = nullptr, bool animated = false, int animatedDelayBetweenCharacters = 25);
 };
 

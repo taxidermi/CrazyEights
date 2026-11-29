@@ -32,4 +32,14 @@ protected:
 	 * @return The result of placing the card. Includes "FAILED" and "WON" as results.
 	 */
 	PlayerPlaceCardResult HandlePlacingCard(Round* round, Card* card) override;
+
+	/**
+	 * Handle the bot placing a card of the rank '8'.
+	 * @param card The eight card to place. Must be placed in the discard pile beforehand.
+	 */
+	void HandlePlacingEight(Card* card) override;
+
+public:
+	/** Vector of possible names for bots. */
+	static const std::string BotNames[30]; // Declared in source file
 };

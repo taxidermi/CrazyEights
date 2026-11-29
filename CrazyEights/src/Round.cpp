@@ -80,16 +80,16 @@ void Round::Run()
 		cardDeck->Clear();
 	if (!discardPile->IsEmpty())
 		discardPile->Clear();
-	// Ask how many decks to use. minCardDeckSize is set to 2 if there are 8 or more players so the deck doesn't become
-	// empty because the players took have all of them.
-	const int minCardDeckSize = players.size() >= 8 ? 2 : 1;
+	// Ask how many decks to use. minCardDeckSize is set to 2 if there are more than 6 players so the deck doesn't become
+	// empty because the players have all of them.
+	const int minCardDeckSize = players.size() > 6 ? 2 : 1;
 	const int cardDeckSize = Utils::Input::AskUserForInput("Please enter the number of card decks you want "
-														"to play with (1-10): ", minCardDeckSize, 10, true);
+		"to play with (" + std::to_string(minCardDeckSize) + "-10): ", minCardDeckSize, 10, true);
 	cardDeck->FillDeck(cardDeckSize);
 	cardDeck->Shuffle();
-	Utils::Console::PrintAnimated("Created card deck with ", 20, false);
-	Utils::Console::PrintAnimated(std::to_string(cardDeck->GetSize()), Colors::Green, 20, false);
-	Utils::Console::PrintAnimated(" cards!");
+	Utils::Console::PrintAnimated("Created card deck with ", Colors::White);
+	Utils::Console::PrintAnimated(std::to_string(cardDeck->GetSize()), Colors::Green);
+	Utils::Console::PrintAnimated(" cards!", Colors::White, true);
 	// Setup players
 	// Shuffle players array to randomize the order
 	std::random_device rd;
@@ -117,17 +117,19 @@ void Round::Run()
 			// Check if the current round is finished before giving turn
 			if (currentRoundState == RoundState::FINISHED)
 				break;
-			// Sort player's hand before giving them their turn
+			// Sort player's hand (suit then rank) before giving them their turn
 			player->SortHand();
 			// Output name, top card and the player's hand
 			player->OutputPlayerTurnTitle();
-			Utils::SleepForMs(750);
+			Utils::SleepForMs(500);
 			Card* topCard = GetDiscardPile()->PeekTopCard(); // Print the top card so the player knows what card they need to match
-			std::cout << "Top card: " << topCard->ToString() << "\n";
-			Utils::SleepForMs(500);
-			std::cout << "Your hand: ";
-			player->OutputHand(true, 1, topCard);
-			Utils::SleepForMs(500);
+			Utils::Console::PrintAnimated("Top card: ", Colors::White);
+			Utils::Console::PrintAnimated(topCard->ToString(), Colors::Aqua, true);
+			Utils::SleepForMs(400);
+			Utils::Console::PrintAnimated("Your hand: ", Colors::White);
+			Utils::SleepForMs(250);
+			player->OutputHand(true, 1, topCard, true, 15);
+			Utils::SleepForMs(250);
 			// Handle and perform player's turn. Asks the player what they want to do: place or draw.
 			// If the player is a bot then it will do its own logic
 			// DEBUG: Check if player's name == dev, then they will automatically win (for debugging purposes)
@@ -148,7 +150,10 @@ void Round::Run()
 				break; // Break out of the player loop. RoundState will break out of the while loop.
 			}
 			// End of the player's turn
-			std::cout << "End of " << player->GetName() << "'s turn\n";
+			Utils::SleepForMs(300);
+			Utils::Console::PrintAnimated("End of ", Colors::White);
+			Utils::Console::PrintAnimated(player->GetName(), player->GetPlayerColor());
+			Utils::Console::PrintAnimated("'s turn", Colors::White, true);
 			Utils::SleepForMs(500);
 		}
 	}
@@ -186,7 +191,7 @@ bool Round::DiscardCard(Player* player, Card* card) const {
 	}
 	// Place card on to the top of the discard pile
 	discardPile->AddCard(card);
-	std::cout << "Placed card: " << card->ToString() << "\n";
+	Utils::Console::PrintAnimated("Placed card: " + card->ToString(), Colors::White, true);
 	return true;
 }
 
@@ -210,11 +215,10 @@ Card* Round::HandleDrawingCards(Player* player) const
 		if (drawnCard == nullptr)
 			continue;
 		player->AddCard(drawnCard);
-		std::cout << "Drew card: ";
-		Utils::Console::PrintColoredText(drawnCard->ToString(), drawnCard->DoesCardMatch(topCard) ?
-			Colors::Green : Colors::Red); // Green if the drawn card matches the top card, red if not
-		std::cout << "\n";
-		Utils::SleepForMs(300); // Small delay between each draw to make it look nicer
+		Utils::Console::PrintAnimated("Drew card: ", Colors::White, false, 15);
+		Utils::Console::PrintAnimated(drawnCard->ToString(), drawnCard->DoesCardMatch(topCard) ?
+			Colors::Green : Colors::Red, true, 15); // Green if the drawn card matches the top card, red if not
+		Utils::SleepForMs(150); // Small delay between each draw to make it look nicer
 	}
 	return drawnCard;
 }
@@ -233,7 +237,8 @@ void Round::RefillDeck() const {
 	}
 	discardPile->Clear(); // Should be clear anyway, but just in case
 	cardDeck->Shuffle(); // Reshuffle the deck
-	std::cout << "Card deck ran out of cards! Reshuffled the card deck using the discard pile!\n";
+	Utils::Console::PrintColoredLine("Card deck ran out of cards! Reshuffled the card deck using the discard pile!",
+		Colors::Orange);
 	// Now that the discard pile is empty, add the current top card back
 	discardPile->AddCard(currentTopCard);
 }

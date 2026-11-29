@@ -136,7 +136,8 @@ std::vector<Card*> Card::SortCards(std::vector<Card*> cards)
 	return cards;
 }
 
-void Card::PrintCards(const std::vector<Card*>& cards, const bool includeCardIndex, const int cardIndexOffset, Card* cardToMatch)
+void Card::PrintCards(const std::vector<Card*>& cards, const bool includeCardIndex, const int cardIndexOffset, Card* cardToMatch,
+	const bool animated, const int animatedDelayBetweenCharacters)
 {
 	for (int i = 0; i < cards.size(); ++i)
 	{
@@ -147,17 +148,22 @@ void Card::PrintCards(const std::vector<Card*>& cards, const bool includeCardInd
 			+ card->ToString();
 		// If there are more cards to output, add a comma and/or a space to the end of this card's output text.
 		if (i != cards.size() - 1)
-		{
-			if (cardToMatch == nullptr) // Add comma and a space
-				cardOutput += ", ";
-			else // Card to match, only add a comma as "PrintColoredText()" adds a space to the end
-				cardOutput += ',';
-		}
+			cardOutput += ", ";
 		if (cardToMatch == nullptr) // If there is no card to match, output the card as normal
-			std::cout << cardOutput;
+		{
+			if (animated)
+				Utils::Console::PrintAnimated(cardOutput, Colors::White, false, animatedDelayBetweenCharacters);
+			else
+				Utils::Console::PrintColoredText(cardOutput);
+		}
 		else // If there is a card to match, output the card text red or green, depending on if they match or not
-			Utils::Console::PrintColoredText(cardOutput, card->DoesCardMatch(cardToMatch) ?
-				Colors::Green : Colors::Red);
+		{
+			const Color color = card->DoesCardMatch(cardToMatch) ? Colors::Green : Colors::Red;
+			if (animated)
+				Utils::Console::PrintAnimated(cardOutput, color, false, animatedDelayBetweenCharacters);
+			else
+				Utils::Console::PrintColoredText(cardOutput, color);
+		}
 	}
 	std::cout << "\n";
 }

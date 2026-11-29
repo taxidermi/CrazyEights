@@ -11,7 +11,7 @@ int main()
 	// Create a new game object and start running
 	Game* game = new Game();
 	game->Run();
-	// Run() performs the game loop. Once the game is finished (meaning the user has quit), the program should be closed.
+	// Run() executes the game loop. Once the game is finished (meaning the user has quit), the program should be closed.
 	delete game; // Delete the game object before exiting
 	return 0;
 }
