@@ -1,12 +1,4 @@
 /template/
 /TemplateFiles.zip
-/cmake-build-debug/
-/cmake-build-release/
 /.vs/
-/out/
 /.idea/
-/cmake-build-minsizerel/
-/cmake-build-release-vs/
-/build/
-/cmake-build-debug-vs/
-/cmake-build-minsizerelvs/
