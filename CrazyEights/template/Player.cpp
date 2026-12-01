@@ -69,7 +69,7 @@ bool Player::IsEmpty() const
 
 void Player::SortHand()
 {
-	hand = Card::SortCards(hand);
+	Card::SortCards(hand);
 }
 
 Color Player::GetPlayerColor() const
@@ -114,7 +114,7 @@ void Player::AddCard(Card* newCard)
 
 bool Player::RemoveCard(const int index)
 {
-	if (index < 0 || index > hand.size() - 1)
+	if (index < 0 || index > GetHandSize() - 1)
 		return false;
 	Card* removedCard = hand[index]; // Store the card temporarily to then use it after erasing it
 	hand.erase(hand.begin() + index);
@@ -136,7 +136,7 @@ bool Player::RemoveCard(const int index)
 bool Player::RemoveCard(const Card* cardToRemove)
 {
 	// Loop through the player's hand to find the cardToRemove
-	for (int i = 0; i < hand.size(); i++)
+	for (int i = 0; i < GetHandSize(); i++)
 	{
 		if (hand[i] == cardToRemove)
 		{
@@ -339,7 +339,7 @@ void Player::HandlePlacingEight(Card* card)
 	{
 		const std::string cardSuit = Card::CardSuits[i];
 		// Green if the player has a card of this suit in their hand, red if they do not
-		const Color suitColor = FindCard(cardSuit) != -1 ? Colors::Green : Colors::Red; // + 1 as user input starts at 1, not 0
+		const Color suitColor = FindCard(cardSuit) != -1 ? Colors::Green : Colors::Orange; // + 1 as user input starts at 1, not 0
 		Utils::Console::PrintAnimated('[' + std::to_string(i + 1) + "] " + cardSuit + ' ', suitColor);
 	}
 	const int newSuitOption = Utils::Input::AskUserForInput("", 1, 4);

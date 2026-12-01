@@ -72,7 +72,7 @@ void Round::Run()
 {
 	Utils::Console::Clear();
 	Utils::SleepForMs(500);
-	Utils::Console::PrintTitle("STARTING ROUND", '=');
+	Utils::Console::PrintTitle("STARTING ROUND", Colors::White, Colors::White, '=');
 	UpdateRoundState(RoundState::STARTING);
 	Utils::SleepForMs(500);
 	// Set up the card decks
@@ -106,7 +106,7 @@ void Round::Run()
 	// Start playing the round
 	Utils::SleepForMs(500);
 	UpdateRoundState(RoundState::PLAYING);
-	Utils::Console::PrintTitle("ROUND START", '=');
+	Utils::Console::PrintTitle("ROUND START", Colors::White, Colors::White, '=');
 	Utils::SleepForMs(500);
 	// Loop forever until the round state changes from PLAYING
 	while (currentRoundState == RoundState::PLAYING)
@@ -114,6 +114,7 @@ void Round::Run()
 		// Loop through all players to let them perform their turn
 		for (Player* player : players)
 		{
+			Utils::Console::Clear();
 			// Check if the current round is finished before giving turn
 			if (currentRoundState == RoundState::FINISHED)
 				break;
@@ -130,8 +131,6 @@ void Round::Run()
 			Utils::SleepForMs(250);
 			player->OutputHand(true, 1, topCard, true, 15);
 			Utils::SleepForMs(250);
-			// Handle and perform player's turn. Asks the player what they want to do: place or draw.
-			// If the player is a bot then it will do its own logic
 			// DEBUG: Check if player's name == dev, then they will automatically win (for debugging purposes)
 #ifdef _DEBUG
 			if (player->GetName() == "dev")
@@ -143,6 +142,8 @@ void Round::Run()
 				break;
 			}
 #endif
+			// Handle and perform player's turn. Asks the player what they want to do: place or draw.
+			// If the player is a bot then it will do its own logic
 			if (player->HandlePlayerTurn(this) == PlayerTurnResult::WIN) // This current player won!
 			{
 				UpdateRoundState(RoundState::FINISHED);
@@ -159,6 +160,7 @@ void Round::Run()
 	}
 	// Round over, call Cleanup() and go back to Game::StartGame() to check if the game is over and/or give the
 	// option to continue or go back to the menu
+	Utils::Console::Clear();
 	Cleanup();
 }
 

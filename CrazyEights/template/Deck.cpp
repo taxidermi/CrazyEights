@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <random>
-#include <iostream>
 
 #include "Card.h"
 

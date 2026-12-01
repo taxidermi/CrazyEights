@@ -94,7 +94,7 @@ std::string Card::GetCardSuitFromOption(const int option)
 	}
 }
 
-std::vector<Card*> Card::SortCardsBySuit(const std::vector<Card*>& cards)
+void Card::SortCardsBySuit(std::vector<Card*>& cards)
 {
 	// Create a map of <[suit], [vector of cards]> instead of 4 different vectors for each suit
 	std::map<std::string, std::vector<Card*>> sortedCardsMap = {
@@ -104,36 +104,44 @@ std::vector<Card*> Card::SortCardsBySuit(const std::vector<Card*>& cards)
 	for (Card* card : cards)
 		sortedCardsMap[card->GetSuit()].push_back(card);
 	// Add all the vectors together, looping through each map and inserting them into one
-	std::vector<Card*> sortedCards = {};
+	cards.clear();
 	for (const std::string& cardSuit : CardSuits)
-		sortedCards.insert(sortedCards.end(), sortedCardsMap[cardSuit].begin(), sortedCardsMap[cardSuit].end());
-	return sortedCards;
+		cards.insert(std::end(cards), std::begin(sortedCardsMap[cardSuit]), std::end(sortedCardsMap[cardSuit]));
 }
 
-std::vector<Card*> Card::SortCardsByRank(std::vector<Card*> cards)
+void Card::SortCardsByRank(std::vector<Card*>& cards)
 {
-	// Sort suit from lowest to highest (bubble sort)
+	// Sort suit from highest to lowest (bubble sort)
 	for (int i = 0; i < cards.size(); i++)
 	{
-		for (int j = i + 1; j < cards.size(); j++)
+		for (int x = i + 1; x < cards.size(); x++)
 		{
-			if (cards[i]->GetSuit() > cards[j]->GetSuit())
+			if (cards[i]->GetRank() > cards[x]->GetRank())
 			{
 				Card* card = cards[i];
-				cards[i] = cards[j];
-				cards[j] = card;
+				cards[i] = cards[x];
+				cards[x] = card;
 			}
 		}
 	}
-	return cards;
 }
 
-std::vector<Card*> Card::SortCards(std::vector<Card*> cards)
+void Card::SortCards(std::vector<Card*>& cards)
 {
-	// Sort by suit then rank
-	cards = SortCardsBySuit(cards);
-	cards = SortCardsByRank(cards);
-	return cards;
+	// Create a map of <[suit], [vector of cards]> instead of 4 different vectors for each suit
+	std::map<std::string, std::vector<Card*>> sortedCardsMap = {
+		{"Clubs", {}}, {"Diamonds", {}}, {"Hearts", {}}, {"Spades", {}}
+	};
+	// Loop through all cards, adding them to the assigned suit mapped vector
+	for (Card* card : cards)
+		sortedCardsMap[card->GetSuit()].push_back(card);
+	// Loop through each suit mapped vector and sort the vector by rank
+	for (const std::string& cardSuit : CardSuits)
+		SortCardsByRank(sortedCardsMap[cardSuit]);
+	// Add all the vectors together, looping through each suit map and inserting them into the cards vector
+	cards.clear();
+	for (const std::string& cardSuit : CardSuits)
+		cards.insert(std::end(cards), std::begin(sortedCardsMap[cardSuit]), std::end(sortedCardsMap[cardSuit]));
 }
 
 void Card::PrintCards(const std::vector<Card*>& cards, const bool includeCardIndex, const int cardIndexOffset, Card* cardToMatch,

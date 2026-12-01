@@ -5,9 +5,9 @@
 int main()
 {
 	// Seed random num generator at the start
-	srand(time(nullptr));
+	srand(static_cast<unsigned int>(time(nullptr)));
 	// Disable output buffer, "sleep_for()" calls now work in certain terminal (more specifically, certain IDEs and Linux)
-	setbuf(stdout, nullptr);
+	setvbuf(stdout, nullptr, _IONBF, 0);
 	// Create a new game object and start running
 	Game* game = new Game();
 	game->Run();
