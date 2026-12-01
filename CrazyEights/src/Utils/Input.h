@@ -33,14 +33,14 @@ namespace Utils::Input
     {
         T userInput{};
         if (animated)
-            Console::PrintAnimated(askMessage, false, animatedDelayBetweenCharacters);
+            Console::PrintAnimated(askMessage, Colors::White, false, animatedDelayBetweenCharacters);
         else
-            Console::PrintColoredText(askMessage);
+            Console::PrintColoredText(askMessage, Colors::White);
         std::cin.clear();
         while (!(std::cin >> userInput)) {
             std::cin.clear(); // Clear error flags
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(),'\n'); // Ignore bad input
-            Console::PrintColoredText("Invalid input! " + askMessage);
+            Console::PrintColoredText("Invalid input! " + askMessage, Colors::White);
         }
         return userInput;
     }
@@ -60,14 +60,14 @@ namespace Utils::Input
     {
         int userInput;
         if (animated)
-            Console::PrintAnimated(askMessage, false, animatedDelayBetweenCharacters);
+            Console::PrintAnimated(askMessage, Colors::White, false, animatedDelayBetweenCharacters);
         else
-            Console::PrintColoredText(askMessage);
+            Console::PrintColoredText(askMessage, Colors::White);
         std::cin.clear();
         while (!(std::cin >> userInput) || userInput < min || userInput > max) {
             std::cin.clear(); // Clear error flags
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); // Ignore bad input
-            Console::PrintColoredText("Invalid input! " + askMessage);
+            Console::PrintColoredText("Invalid input! " + askMessage, Colors::White);
         }
 
         return userInput;

@@ -112,7 +112,7 @@ void Bot::HandlePlacingEight(Card* card)
     {
         const std::string cardSuit = Card::CardSuits[i];
         // Green if the player has a card of this suit in their hand, red if they do not
-        const Color suitColor = FindCard(cardSuit) != -1 ? Colors::Green : Colors::Red; // + 1 as user input starts at 1, not 0
+        const Color suitColor = FindCard(cardSuit) != -1 ? Colors::Green : Colors::Orange; // + 1 as user input starts at 1, not 0
         Utils::Console::PrintAnimated('[' + std::to_string(i + 1) + "] " + cardSuit + ' ', suitColor,
             false, 15);
     }

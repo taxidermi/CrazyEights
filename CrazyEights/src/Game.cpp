@@ -126,7 +126,7 @@ bool Game::IsPlayerNameTaken(const std::string& name, const bool checkCase) cons
 
 void Game::PrintWelcomeMessage()
 {
-	Utils::Console::PrintSplitter('=', MenuSplitterLength); // Top splitter
+	Utils::Console::PrintSplitter('=', Colors::White, MenuSplitterLength); // Top splitter
 	const std::string title = "Welcome to Crazy Eights!";
 	const int gameNameCenterSpaces = (MenuSplitterLength - static_cast<int>(title.size())) / 2;
 	std::cout << std::string(gameNameCenterSpaces, ' '); // Center the title/middle text
@@ -137,13 +137,13 @@ void Game::PrintWelcomeMessage()
 	std::cout << std::string(devNameCenterSpaces, ' '); // Center the title/middle text
 	Utils::Console::PrintColoredText("Created by", Colors::White, true);
 	Utils::Console::PrintColoredText("Kyle Turner", Colors::Green);
-	Utils::Console::PrintColoredLine(" - Games Development YR.1, Unit 1A",Colors::White);
-	Utils::Console::PrintSplitter('=', MenuSplitterLength); // Bottom splitter
+	Utils::Console::PrintColoredLine(" - Games Development YR.1, Unit 1A", Colors::White);
+	Utils::Console::PrintSplitter('=', Colors::White, MenuSplitterLength); // Bottom splitter
 }
 
 void Game::PrintScoreboard() const
 {
-	Utils::Console::PrintTitle("SCOREBOARD", '+');
+	Utils::Console::PrintTitle("SCOREBOARD", Colors::White, Colors::White, '+');
 	// Sort players by highest score
 	const std::vector<Player*> sortedPlayers = Player::SortPlayersByScore(players);
 	for (int i = 0; i < sortedPlayers.size(); i++)
@@ -161,7 +161,7 @@ void Game::PrintScoreboard() const
 
 void Game::PrintRules() const
 {
-	Utils::Console::PrintTitle("Rules", '-');
+	Utils::Console::PrintTitle("Rules", Colors::White, Colors::White, '-');
 	Utils::Console::PrintAnimated("The short answer is: ", Colors::White);
 	Utils::SleepForMs(500);
 	Utils::Console::PrintAnimated("it's like UNO but without the PVP or the 'fun' cards", Colors::White,
@@ -179,7 +179,7 @@ void Game::PrintRules() const
 	}
 	// Give the user time to read, then wait for any key to be pressed to go back to the menu
 	Utils::SleepForS(5);
-	Utils::Console::PrintColoredText("\nPress any key to continue...");
+	Utils::Console::PrintColoredText("\nPress any key to continue...", Colors::White);
 	Utils::Input::WaitForUserInput();
 }
 
@@ -241,7 +241,7 @@ void Game::StartGame()
 	Reset(); // Clear any leftover players and the previous round, if it still exists
 	Utils::Console::Clear();
 	// Start by creating the players and bots (8 maximum). Both are added to the same players array.
-	Utils::Console::PrintTitle("SETUP PLAYERS/BOTS", '=');
+	Utils::Console::PrintTitle("SETUP PLAYERS/BOTS", Colors::White, Colors::White, '=');
 	Utils::SleepForMs(750);
 	const int numOfPlayers = Utils::Input::AskUserForInput("Please enter the number of players (0-8): ",
 		0, 8, true);
@@ -272,7 +272,7 @@ void Game::StartGame()
 		currentRound->Run();
 		// Wait for round to finish (while loop). Once round is finished, it gets cleaned up (not deleted) and this will continue
 		// Print a round over title and the current scoreboard
-		Utils::Console::PrintTitle("ROUND OVER", '=');
+		Utils::Console::PrintTitle("ROUND OVER", Colors::White, Colors::White, '=');
 		PrintScoreboard();
 		// Check if there is a winning player
 		Player* highestScoringPlayer = GetPlayerWithHighestScore();

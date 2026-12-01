@@ -78,21 +78,21 @@ public:
 	 * @param cards Vector of cards to sort.
 	 * @return Sorted vector of cards, in order by suit.
 	 */
-	static std::vector<Card*> SortCardsBySuit(const std::vector<Card*>& cards);
+	static void SortCardsBySuit(std::vector<Card*>& cards);
 
 	/**
 	 * Sort the given cards by rank.
 	 * @param cards Vector of cards to sort.
 	 * @return Sorted vector of cards, in order by rank.
 	 */
-	static std::vector<Card*> SortCardsByRank(std::vector<Card*> cards);
+	static void SortCardsByRank(std::vector<Card*>& cards);
 
 	/**
 	 * Sorts the passed cards by suit and rank.
 	 * @param cards Vector of cards to sort.
 	 * @return Sorted vector of cards, by suit then rank.
 	 */
-	static std::vector<Card*> SortCards(std::vector<Card*> cards);
+	static void SortCards(std::vector<Card*>& cards);
 
 	/**
 	 * Print the given vector of cards in one line and in a clean format.
