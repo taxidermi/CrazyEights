@@ -17,7 +17,8 @@ std::vector<Player*> Game::GetPlayers()
 
 void Game::ClearPlayers()
 {
-	// Reverse for loop, as a normal for loop causes the entire vector to be updated/shifted down, which is slower.
+	// Reverse for loop, as a normal for loop causes the entire vector to be
+	// updated/shifted down, which is slower and will cause an out of range error.
 	for (int i = static_cast<int>(players.size()) - 1; i > 0; i--)
 		delete players[i];
 	players.clear();
@@ -32,13 +33,16 @@ Round* Game::GetCurrentRound() const
 void Game::CreateNewRound()
 {
 	if (currentRound != nullptr)
+	{
 		delete currentRound;
+		currentRound = nullptr;
+	}
 	currentRound = new Round(players);
 }
 
 Color Game::GetRandomPlayerColor()
 {
-	if (playerColorsAvailable.empty()) // No colors available, default return to white
+	if (playerColorsAvailable.empty()) // No colors available, default to white
 		return Colors::White;
 	// Get and remove a random color from the available colors
 	const int colorIndex = Utils::Math::RandRange(0, static_cast<int>(playerColorsAvailable.size()) - 1);
@@ -49,7 +53,7 @@ Color Game::GetRandomPlayerColor()
 
 std::string Game::GetRandomBotName()
 {
-	if (botNamesAvailable.empty()) // No bot names available, default return a random bot name
+	if (botNamesAvailable.empty()) // No bot names available, default to a random bot name
 		return Bot::BotNames[Utils::Math::RandRange(0, static_cast<int>(Bot::BotNames->length()) - 1)];
 	// Get and remove a random name from the available bot names
 	const int botNameIndex = Utils::Math::RandRange(0, static_cast<int>(botNamesAvailable.size()) - 1);
@@ -233,7 +237,10 @@ void Game::Reset()
 {
 	ClearPlayers();
 	if (currentRound != nullptr)
+	{
 		delete currentRound;
+		currentRound = nullptr;
+	}
 }
 
 void Game::StartGame()
@@ -261,7 +268,7 @@ void Game::StartGame()
 	PrintScoreboard();
 	std::cout << "\n";
 	Utils::SleepForS(2);
-	Utils::Console::PrintAnimated("Starting game...", Colors::White);
+	Utils::Console::PrintAnimated("Starting game...", Colors::White, true);
 	Utils::SleepForS(1);
 	// The main gameplay loop (not the "game running" loop). Manages creating and running a game round, checking what
 	// should be done afterward and if anyone has won

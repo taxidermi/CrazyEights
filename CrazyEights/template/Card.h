@@ -74,6 +74,13 @@ public:
 	static std::string GetCardSuitFromOption(int option);
 
 	/**
+	 * Get the index of the given suit.
+	 * @param suit The selected suit.
+	 * @return The index of the given suit.
+	 */
+	static int GetCardSuitIndexFromOption(const std::string& suit);
+
+	/**
 	 * Sort the given cards by suit.
 	 * @param cards Vector reference of the cards to sort.
 	 */

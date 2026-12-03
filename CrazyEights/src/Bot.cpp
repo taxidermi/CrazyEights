@@ -120,6 +120,6 @@ void Bot::HandlePlacingEight(Card* card)
     const std::string newSuitOption = PeekCard(Utils::Math::RandRange(0, GetHandSize() - 1))->GetSuit();
     Utils::SleepForMs(250);
     card->SetSuit(newSuitOption);
-    Utils::Console::PrintColoredLine(newSuitOption, Colors::White);
+    Utils::Console::PrintAnimated(": " + std::to_string(Card::GetCardSuitIndexFromOption(newSuitOption)));
     Utils::Console::PrintAnimated("Suit picked: " + card->GetSuit(), Colors::White, true, 15);
 }

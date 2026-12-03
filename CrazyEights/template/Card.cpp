@@ -94,6 +94,16 @@ std::string Card::GetCardSuitFromOption(const int option)
 	}
 }
 
+int Card::GetCardSuitIndexFromOption(const std::string& suit)
+{
+	for (int i = 0; i < CardSuits->length(); i++)
+	{
+		if (CardSuits[i] == suit)
+			return i;
+	}
+	return -1;
+}
+
 void Card::SortCardsBySuit(std::vector<Card*>& cards)
 {
 	// Create a map of <[suit], [vector of cards]> instead of 4 different vectors for each suit

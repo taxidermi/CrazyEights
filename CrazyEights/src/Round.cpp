@@ -23,11 +23,17 @@ void Round::Cleanup()
 {
 	// Delete and clear the deck piles
 	if (cardDeck != nullptr)
+	{
 		delete cardDeck;
+		cardDeck = nullptr;
+	}
 	if (discardPile != nullptr)
+	{
 		delete discardPile;
-	// Don't delete the players as they are also stored and reused in the 'Game' class for the next round, just
-	// cleanup their hands and clear this player's vector
+		discardPile = nullptr;
+	}
+	// Don't delete the players as they are also stored and reused in the 'Game'
+	// class for the next round, just clean up their hands and clear this player's vector
 	for (Player* player : players)
 	{
 		if (player != nullptr)
@@ -132,7 +138,7 @@ void Round::Run()
 			player->OutputHand(true, 1, topCard, true, 15);
 			Utils::SleepForMs(250);
 			// DEBUG: Check if player's name == dev, then they will automatically win (for debugging purposes)
-#ifdef _DEBUG
+
 			if (player->GetName() == "dev")
 			{
 				Utils::Console::PrintColoredLine("[DEBUG] 'dev' name detected! Auto winning...", Colors::Red);
@@ -141,7 +147,7 @@ void Round::Run()
 				OnRoundFinished(player);
 				break;
 			}
-#endif
+#ifdef _DEBUG
 			// Handle and perform player's turn. Asks the player what they want to do: place or draw.
 			// If the player is a bot then it will do its own logic
 			if (player->HandlePlayerTurn(this) == PlayerTurnResult::WIN) // This current player won!
@@ -150,6 +156,7 @@ void Round::Run()
 				OnRoundFinished(player); // Handle calculating up the score for the winning player
 				break; // Break out of the player loop. RoundState will break out of the while loop.
 			}
+#endif
 			// End of the player's turn
 			Utils::SleepForMs(300);
 			Utils::Console::PrintAnimated("End of ", Colors::White);
@@ -165,8 +172,8 @@ void Round::Run()
 }
 
 void Round::OnRoundFinished(Player* winningPlayer) const {
-	std::cout << winningPlayer->GetName() << " Wins the round! ";
-	Utils::SleepForMs(500);
+	Utils::Console::PrintAnimated(winningPlayer->GetName(), winningPlayer->GetPlayerColor());
+	Utils::Console::PrintAnimated(" wins the round! ", Colors::White, true);
 	// Total up the score for the winning player
 	int totalScore = 0;
 	for (Player* player : players)
@@ -177,10 +184,9 @@ void Round::OnRoundFinished(Player* winningPlayer) const {
 			totalScore += card->GetCardScore();
 	}
 	winningPlayer->SetScore(totalScore);
-	std::cout << "Winning score: " << std::to_string(totalScore) << "\n";
-	Utils::SleepForMs(250);
-	// Round (should) end, exiting out of the player and round loop, and then deleting this round object.
-	std::cout << "Ending round...\n";
+	Utils::SleepForMs(500);
+	// Round (should) end, exiting out of the player and round loop, and then cleanup the round
+	Utils::Console::PrintAnimated("Ending round...", Colors::White, true);
 	Utils::SleepForMs(1000);
 }
 

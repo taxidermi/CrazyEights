@@ -1,5 +1,4 @@
 #pragma once
-
 #include "../template/Player.h"
 
 /**
@@ -43,3 +42,4 @@ public:
 	/** Vector of possible names for bots. */
 	static const std::string BotNames[30]; // Declared in source file
 };
+
